@@ -3,46 +3,42 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>Relaunch</string>
+	<string>My Relaunch</string>
 	<key>CFBundleExecutable</key>
-	<string>Relaunch</string>
+	<string>MyRelaunch</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.ahmedalghali.Relaunch</string>
+	<string>com.myrelaunch.launchpad</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Relaunch</string>
+	<string>My Relaunch</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>0.1</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>14.0</string>
+	<string>26.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>MIT License. Not affiliated with Apple Inc.</string>
+	<string>My Relaunch. Includes Relaunch under the MIT License. Not affiliated with Apple Inc.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<key>RelaunchSelfUninstall</key>
+	<key>MyRelaunchSelfUninstall</key>
 	<true/>
 	<key>SUAutomaticallyUpdate</key>
-	<true/>
+	<false/>
 	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUFeedURL</key>
-	<string>https://github.com/STACK-42/relaunch/releases/latest/download/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>O8BfvBFXnHz/uQlATuJDt9LCYgWz49VCwkoXmtLop4Y=</string>
+	<false/>
 </dict>
 </plist>

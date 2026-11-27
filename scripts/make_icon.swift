@@ -1,4 +1,5 @@
-// Draws Relaunch's original app icon (no Apple artwork).
+// Draws the current placeholder icon derived from Relaunch (no Apple artwork).
+// My Relaunch's independent brand asset replaces this in the visual milestone.
 // Usage:
 //   swift scripts/make_icon.swift <out.iconset> [style] [light|dark]
 //   swift scripts/make_icon.swift <out.png> [style] [light|dark]   # one 1024 px image

@@ -88,7 +88,7 @@ struct BackgroundMenu: View {
     var body: some View {
         Toggle("Open at Login", isOn: Binding(get: { LoginItem.isEnabled }, set: { LoginItem.set($0) }))
         if PinchGesture.enabled {
-            Toggle("Pinch Opens Only Relaunch",
+            Toggle("Pinch Opens Only My Relaunch",
                    isOn: Binding(get: { !SystemPinch.isEnabled }, set: { SystemPinch.set(!$0) }))
         }
         Divider()
@@ -104,8 +104,8 @@ struct BackgroundMenu: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { Updater.shared.checkForUpdates() }
             }
         }
-        Button("Quit Relaunch") { NSApp.terminate(nil) }
-        Button("Uninstall Relaunch…") {
+        Button("Quit My Relaunch") { NSApp.terminate(nil) }
+        Button("Uninstall My Relaunch…") {
             // Out of the way first: the alert would sit under the full-screen grid.
             model.hide()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { Uninstaller.confirmAndRun() }

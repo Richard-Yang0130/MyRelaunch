@@ -212,7 +212,7 @@ enum LayoutStore {
 
     static var directory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Relaunch", isDirectory: true)
+            .appendingPathComponent("MyRelaunch", isDirectory: true)
     }
 
     static var url: URL {

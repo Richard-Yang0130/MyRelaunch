@@ -1,183 +1,84 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="website/assets/icon-dark.png">
-    <img src="website/assets/icon.png" alt="Relaunch app icon" width="128" height="128">
-  </picture>
-</p>
+# My Relaunch
 
-<h1 align="center">Relaunch</h1>
+My Relaunch 是一个面向 macOS 26+ 的全屏应用启动器。产品采用真实桌面壁纸、系统玻璃材质和 Mac 中各应用自己的图标，提供搜索、分页、文件夹、拖拽整理和真实应用启动。
 
-<p align="center">
-  <a href="https://github.com/STACK-42/relaunch/actions/workflows/ci.yml"><img src="https://github.com/STACK-42/relaunch/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="https://github.com/STACK-42/relaunch/releases/latest"><img src="https://img.shields.io/github/v/release/STACK-42/relaunch?label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-555" alt="macOS 14 or later">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
-</p>
+工程基于 [STACK-42/relaunch](https://github.com/STACK-42/relaunch) 的 MIT 许可代码改造。视觉与架构目标见工作区根目录的 `DESIGN.md`。
 
-A full-screen, paged app launcher for macOS 14 and later. It brings back the
-grid you swipe left and right that Launchpad used to provide, including
-folders, drag to rearrange, search, and page dots.
+## 当前阶段
 
-On first run it **restores your old Launchpad layout** from the database
-macOS left on disk. See [docs/RESEARCH.md](docs/RESEARCH.md) for how Apple's
-version worked and what replaced it.
+当前处于 **M0：工程隔离与基线搭建**。本阶段完成以下基础：
 
-> Not affiliated with or endorsed by Apple Inc. "Launchpad" and "macOS" are
-> trademarks of Apple Inc. Relaunch contains no Apple code or artwork; the
-> website screenshots show the apps installed on the author's Mac.
+- 独立可执行文件 `MyRelaunch` 与 Bundle ID `com.myrelaunch.launchpad`。
+- 独立布局目录 `~/Library/Application Support/MyRelaunch`。
+- 最低系统版本 macOS 26。
+- 未配置 My Relaunch 签名与发布源之前，自动更新保持关闭。
+- 构建时保留旧 App，安装和打包遇到已有目标时停止，不覆盖用户文件。
+- 领域测试和可重复的 500 应用算法性能基线。
 
-## Install
+当前界面与交互主要来自上游 Relaunch。Aurora Glass 视觉、壁纸上下文重构、可见项渲染和状态模型拆分将在后续里程碑完成。
 
-Requires macOS 14 Sonoma or later. The first two options are Apple silicon builds.
+## 环境
 
-**Download:** get [Relaunch.dmg](https://github.com/STACK-42/relaunch/releases/latest/download/Relaunch.dmg),
-open it and drag Relaunch to Applications. The app isn't notarized yet, so if
-macOS refuses to open it, go to System Settings → Privacy & Security → Open Anyway.
+- macOS 26 或更高版本
+- Xcode 或 Xcode Command Line Tools
+- Apple Silicon 与 Intel 源码构建
 
-**Terminal:** downloads the latest release, verifies its SHA-256 checksum,
-installs it and opens it ([read the script](scripts/install.sh)):
+## 测试
 
 ```sh
-curl -fsSL https://relaunch.stack42.tech/install.sh | bash
-curl -fsSL https://relaunch.stack42.tech/install.sh | bash -s -- --uninstall   # remove
+swift test
+swift test --filter PerformanceBaselineTests
 ```
 
-**Build it yourself** (also works on Intel). Needs only the Xcode Command
-Line Tools (`xcode-select --install`):
+性能报告需要同时记录硬件、macOS 小版本、样本量、冷/暖缓存和 XCTest 测量值。当前基线覆盖搜索、布局规范化与网格命中测试；窗口首帧、动画、空闲能耗和常驻内存在对应里程碑测量。
+
+## 构建
 
 ```sh
-scripts/build.sh            # builds build/Relaunch.app
-scripts/build.sh --install  # also copies it to /Applications
-scripts/package.sh          # builds dist/Relaunch.dmg and .zip with checksums
+scripts/build.sh
+open build/MyRelaunch.app
 ```
 
-Drag `Relaunch.app` into the Dock. Clicking it opens and closes the launcher,
-like Launchpad's Dock tile.
+构建产物为 `build/MyRelaunch.app`。再次构建会把已有 App 移到带时间戳的 `.previous.app`，不会直接删除。
 
-## If macOS won't open it
-
-Releases aren't notarized by Apple yet, so a browser-downloaded copy may show
-*"Apple could not verify 'Relaunch' is free of malware"*. Any one of these works:
-
-- **Open Anyway:** try to open it once, then go to System Settings → Privacy &
-  Security, and under Security click **Open Anyway**.
-- **Install from Terminal** with the command above. Terminal downloads aren't
-  flagged as coming from the internet, so there's no warning.
-- **Clear the flag** on a copy you already have:
-  `xattr -dr com.apple.quarantine /Applications/Relaunch.app`
-
-## The pinch gesture
-
-Pinch with your thumb and three fingers to open Relaunch, and spread them to
-close it, like Launchpad. No extra apps or permissions are needed.
-
-macOS uses the same pinch for its own Apps view, and the **Apps** switch in
-System Settings → Trackpad → More Gestures doesn't turn off on current macOS.
-So the first time you open Relaunch, it asks whether to turn off macOS's pinch
-for you. Say yes and the pinch opens only Relaunch. Apple's Apps view is still
-one ⌘Space away.
-
-- Turning off macOS's pinch also turns off its spread to show the desktop.
-  Relaunch does that part itself: spread while Relaunch is closed and the
-  desktop shows.
-- Change your mind any time: right-click the Relaunch background and toggle
-  **Pinch Opens Only Relaunch**.
-- If System Settings was already open, it keeps showing the old state of the
-  **Apps** switch until you quit and reopen it.
-
-## Update or uninstall
-
-Relaunch runs in the background, so it has no Quit in the Dock or menu bar.
-Everything is in the menu you get by right-clicking the Relaunch background.
-
-**Update:** Relaunch updates itself. It checks for a new release once a day,
-downloads it in the background, and installs it the next time the launcher
-closes. Your layout and settings stay. To check right away, right-click the
-background → **Check for Updates…**. To turn automatic updates off:
+安装到 `/Applications`：
 
 ```sh
-defaults write com.ahmedalghali.Relaunch SUAutomaticallyUpdate -bool false  # ask before installing
-defaults write com.ahmedalghali.Relaunch SUEnableAutomaticChecks -bool false # stop checking
+scripts/install.sh
 ```
 
-Versions before 1.2 can't update themselves: quit Relaunch from the right-click
-menu, then drag the new version into Applications or run the Terminal install
-command again.
+安装脚本只安装当前源码构建，目标 App 已存在时会停止。不会下载 Relaunch 的发布包。
 
-**Uninstall:** right-click the background → **Uninstall Relaunch…**. It turns
-macOS's own pinch back on (if Relaunch turned it off), removes the login item,
-the layout and the settings, and moves the app to the Trash. From Terminal:
+## 使用基础
 
-```sh
-curl -fsSL https://relaunch.stack42.tech/install.sh | bash -s -- --uninstall
-```
-
-Installing again later starts fresh, like the first time, and can bring back
-your Launchpad layout again.
-
-**Already deleted it by hand?** Turn macOS's pinch back on in System Settings →
-Trackpad → More Gestures → **Apps**, and remove Relaunch from your Dock.
-
-## Using it
-
-| Action | How |
+| 操作 | 方式 |
 | --- | --- |
-| Open / close | Pinch / spread thumb and three fingers, Dock icon, or a hot corner (see Settings) |
-| Change page | Two-finger swipe, mouse wheel, ⌘← / ⌘→, or click a page dot |
-| Search | Just type. Matches prefixes, words, initials (`vsc`) and ignores accents |
-| Launch | Click, or arrow keys then Return |
-| Rearrange | Drag an icon. Hold it at a screen edge to change page |
-| Make a folder | Drop an app onto another app and hold briefly |
-| Rename a folder | Open it and click the title |
-| Leave a folder | Drag the app out of the panel |
-| Edit mode (jiggle) | Hold ⌥ |
-| Close | Esc, click empty space, ⌘W |
-| More | Right-click the background: Open at Login, Pinch Opens Only Relaunch, Restore Launchpad Layout, Reset, Check for Updates, Quit, Uninstall |
+| 打开或关闭 | Dock 图标、可选快捷键、触控板捏合或热角 |
+| 翻页 | 双指滑动、鼠标滚轮、Command + 左右方向键或页点 |
+| 搜索 | 直接输入，方向键选择，Return 启动 |
+| 整理 | 拖拽应用，屏幕边缘停留跨页 |
+| 新建文件夹 | 将一个应用放到另一个应用上并短暂停留 |
+| 重命名文件夹 | 打开文件夹后点击标题 |
+| 关闭 | Esc、点击空白或 Command-W |
 
-## Settings
+触控板捏合依赖上游私有接口，默认关闭，并需要在目标 macOS 26 小版本上单独验收；核心操作可使用 Dock 和快捷键。
+
+## 设置
 
 ```sh
-defaults write com.ahmedalghali.Relaunch hotkey "ctrl+opt+l"   # optional shortcut; none by default
-defaults write com.ahmedalghali.Relaunch hotCorner bottomLeft  # topLeft|topRight|bottomLeft|bottomRight
-defaults write com.ahmedalghali.Relaunch columns -int 8        # default 7
-defaults write com.ahmedalghali.Relaunch rows -int 6           # default 5
-defaults write com.ahmedalghali.Relaunch pinch -bool false     # stop watching the trackpad pinch
-defaults write com.ahmedalghali.Relaunch pinchDistance -float 0.15 # how far to pinch; default 0.2, lower is easier
-defaults write com.ahmedalghali.Relaunch openAtLogin -bool false
+defaults write com.myrelaunch.launchpad hotkey "ctrl+opt+l"
+defaults write com.myrelaunch.launchpad hotCorner bottomLeft
+defaults write com.myrelaunch.launchpad columns -int 6
+defaults write com.myrelaunch.launchpad rows -int 3
+defaults write com.myrelaunch.launchpad pinch -bool true
 ```
 
-Restart Relaunch after changing settings. The layout is stored in
-`~/Library/Application Support/Relaunch/layout.json`.
+修改后重启应用。默认快捷键保持关闭，避免与其他应用冲突。
 
-## Performance
+## 更新与卸载
 
-Measured on an Apple-silicon MacBook running macOS 27.0, with 115 apps:
+自动更新在独立发布源和签名配置完成前保持关闭。卸载流程保留布局与设置，数据默认位于 `~/Library/Application Support/MyRelaunch`。
 
-- **Startup:** app discovery takes about 50 ms. Icons render to bitmaps in
-  parallel in the background.
-- **Opening:** the process stays resident and the window is built once, so
-  opening is a single frame followed by a 0.24 s zoom-and-fade. Launchpad got
-  the same effect by living inside the Dock.
-- **Paging:** the finger offset lives in its own observable object, so a
-  swipe re-renders only the view that applies the translation, not the grid.
-  Dragging works the same way: cursor motion redraws only the floating icon.
-- **Idle:** 0 % CPU, about 100–145 MB resident, 0.9 MB binary.
-- **No permissions:** the optional shortcut uses Carbon `RegisterEventHotKey`, hot
-  corners use mouse-move monitors, and the pinch reads raw trackpad touches
-  from MultitouchSupport, so Accessibility access isn't needed.
+## 许可
 
-## How it differs from Launchpad
-
-- Restores your Launchpad pages and folders automatically.
-- Search is more forgiving: word prefixes, initials and accent-insensitive.
-- New folders are named after the apps' App Store category.
-- Folders can be ungrouped in one step (right-click).
-- Liquid Glass on macOS 26+, materials on 14–15.
-- Install and uninstall are detected live.
-
-**Limitation:** the F4 key stays with the system, because the Dock captures
-it (see the research notes). The pinch works once macOS's own pinch is off.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+本项目保留 Relaunch 的 MIT 许可与版权声明：`Copyright (c) 2026 Ahmed Alghali`，详见 `LICENSE`。Sparkle 等依赖遵循各自许可。My Relaunch 与 Apple、Relaunch 原作者均无隶属或背书关系。

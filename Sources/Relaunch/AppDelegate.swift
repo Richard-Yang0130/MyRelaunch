@@ -54,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let t0 = CFAbsoluteTimeGetCurrent()
         model.bootstrap()
-        NSLog("Relaunch: catalog of \(model.catalog.count) apps ready in %.0f ms", (CFAbsoluteTimeGetCurrent() - t0) * 1000)
+        NSLog("MyRelaunch: catalog of \(model.catalog.count) apps ready in %.0f ms", (CFAbsoluteTimeGetCurrent() - t0) * 1000)
 
         window = RelaunchWindow(model: model)
         model.onHide = { [weak self] in
@@ -190,11 +190,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// None by default: Launchpad had none, and ⌥Space belongs to apps such as
     /// Claude and ChatGPT. Opt in with
-    /// `defaults write com.ahmedalghali.Relaunch hotkey "ctrl+opt+l"`.
+    /// `defaults write com.myrelaunch.launchpad hotkey "ctrl+opt+l"`.
     private func installHotKey() {
         guard let spec = UserDefaults.standard.string(forKey: "hotkey"), !spec.isEmpty else { return }
         hotKey = HotKey(spec: spec) { [weak self] in self?.toggle() }
-        if hotKey == nil { NSLog("Relaunch: could not register hotkey '\(spec)'") }
+        if hotKey == nil { NSLog("MyRelaunch: could not register hotkey '\(spec)'") }
     }
 
     /// Pinch in opens, spread out closes, like Launchpad's gesture.
@@ -216,7 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Optional: `defaults write com.ahmedalghali.Relaunch hotCorner bottomLeft`
+    /// Optional: `defaults write com.myrelaunch.launchpad hotCorner bottomLeft`
     /// (topLeft, topRight, bottomLeft, bottomRight). Mouse-move monitors need
     /// no special permission.
     private func installHotCorner() {
@@ -306,7 +306,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Quit Relaunch", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: "Quit My Relaunch", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
@@ -325,17 +325,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-private let eventLog = Logger(subsystem: "com.ahmedalghali.Relaunch", category: "events")
-private let traceToStderr = ProcessInfo.processInfo.environment["RELAUNCH_DEBUG"] != nil
+private let eventLog = Logger(subsystem: "com.myrelaunch.launchpad", category: "events")
+private let traceToStderr = ProcessInfo.processInfo.environment["MYRELAUNCH_DEBUG"] != nil
 
 /// Gestures, opening and closing, and trackpad reconnects go to the system
 /// log, so a pinch that did nothing can be traced after the fact:
-///   log show --last 1d --predicate 'subsystem == "com.ahmedalghali.Relaunch"'
-/// Set RELAUNCH_DEBUG=1 to also print them on stderr.
+///   log show --last 1d --predicate 'subsystem == "com.myrelaunch.launchpad"'
+/// Set MYRELAUNCH_DEBUG=1 to also print them on stderr.
 func debugLog(_ s: @autoclosure () -> String) {
     let message = s()
     eventLog.notice("\(message, privacy: .public)")
     guard traceToStderr else { return }
     let ms = Int((CFAbsoluteTimeGetCurrent() * 1000).truncatingRemainder(dividingBy: 100_000))
-    FileHandle.standardError.write(String(format: "%05d Relaunch: %@\n", ms, message).data(using: .utf8)!)
+    FileHandle.standardError.write(String(format: "%05d MyRelaunch: %@\n", ms, message).data(using: .utf8)!)
 }

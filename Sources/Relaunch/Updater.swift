@@ -26,6 +26,13 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
     /// Only an installed copy updates itself, so a build in build/ is never
     /// replaced by the latest release.
     func start() {
+        guard let feed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              !feed.isEmpty,
+              let publicKey = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String,
+              !publicKey.isEmpty else {
+            debugLog("updates disabled until My Relaunch release signing is configured")
+            return
+        }
         let path = Bundle.main.bundlePath
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         guard path.hasPrefix("/Applications/") || path.hasPrefix(home + "/Applications/") else { return }

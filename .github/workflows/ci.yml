@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [my-relaunch-native]
     paths-ignore: ["website/**", "docs/**", "**.md"]
   pull_request:
     paths-ignore: ["website/**", "docs/**", "**.md"]
@@ -12,9 +12,11 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Run domain and baseline tests
+        run: swift test
       - name: Build app bundle
         run: scripts/build.sh
       - name: Check the bundle launches its binary
         run: |
-          test -x build/Relaunch.app/Contents/MacOS/Relaunch
-          codesign --verify --verbose build/Relaunch.app
+          test -x build/MyRelaunch.app/Contents/MacOS/MyRelaunch
+          codesign --verify --verbose build/MyRelaunch.app

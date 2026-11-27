@@ -9,16 +9,16 @@ import IOKit
 /// source gesture utilities use). It is loaded at runtime; if it is missing
 /// or its layout changes, the pinch simply does nothing.
 ///
-/// Turn off with `defaults write com.ahmedalghali.Relaunch pinch -bool false`.
+/// Turn off with `defaults write com.myrelaunch.launchpad pinch -bool false`.
 /// How far the fingers must move is `pinchDistance` (see `distance`).
 final class PinchGesture {
     enum Kind { case pinchIn, spreadOut, swipe }
 
-    static var enabled: Bool { UserDefaults.standard.object(forKey: "pinch") as? Bool ?? true }
+    static var enabled: Bool { UserDefaults.standard.object(forKey: "pinch") as? Bool ?? false }
 
     /// The share of their spread the fingers must close by to open, 0.2 by
     /// default. Spreading back out by the same ratio closes. Lower is more
-    /// sensitive: `defaults write com.ahmedalghali.Relaunch pinchDistance -float 0.2`
+    /// sensitive: `defaults write com.myrelaunch.launchpad pinchDistance -float 0.2`
     private static let distance: Float = {
         let v = UserDefaults.standard.float(forKey: "pinchDistance")
         return v > 0 ? min(max(v, 0.1), 0.6) : 0.2

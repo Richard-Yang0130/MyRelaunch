@@ -1,23 +1,15 @@
 import AppKit
 import ServiceManagement
 
-/// Removes Relaunch and undoes what it changed, so installing it again later
-/// starts exactly like the first time (including the Launchpad import).
-///
-/// From the background menu, or from Terminal:
-/// `/Applications/Relaunch.app/Contents/MacOS/Relaunch --uninstall`
+/// Moves the app to the Trash after confirmation while preserving user layout
+/// and settings. Data deletion is a separate, explicit flow for the release phase.
 enum Uninstaller {
     static func confirmAndRun() {
         let alert = NSAlert()
-        alert.messageText = "Uninstall Relaunch?"
-        var removes = "This removes Relaunch, its layout and its settings"
-        if SystemPinch.relaunchTurnedItOff { removes += ", and turns macOS's own pinch back on" }
-        alert.informativeText = removes + """
-            .
-
-            You can install it again any time. It will start fresh and can bring back your \
-            Launchpad layout again.
-            """
+        alert.messageText = "Uninstall My Relaunch?"
+        var details = "This moves My Relaunch to the Trash and preserves its layout and settings"
+        if SystemPinch.relaunchTurnedItOff { details += ", and restores macOS's pinch setting" }
+        alert.informativeText = details + "."
         alert.addButton(withTitle: "Uninstall")
         alert.addButton(withTitle: "Cancel")
         alert.buttons[0].hasDestructiveAction = true
@@ -28,10 +20,8 @@ enum Uninstaller {
     }
 
     static func run() {
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.ahmedalghali.Relaunch"
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.myrelaunch.launchpad"
 
-        // Other copies (an older install, one opened from a disk image) would
-        // otherwise keep running or re-register themselves.
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
         where app != NSRunningApplication.current {
             app.terminate()
@@ -41,19 +31,15 @@ enum Uninstaller {
         do { try SMAppService.mainApp.unregister() } catch {
             debugLog("uninstall: login item: \(error.localizedDescription)")
         }
-        try? FileManager.default.removeItem(at: LayoutStore.directory)
-        UserDefaults.standard.removePersistentDomain(forName: bundleID)
 
         let app = Bundle.main.bundleURL
         do {
             try FileManager.default.trashItem(at: app, resultingItemURL: nil)
-            debugLog("uninstall: moved \(app.path) to the Trash")
+            debugLog("uninstall: moved \(app.path) to the Trash; layout preserved")
         } catch {
-            // A read-only disk image, or a copy macOS runs from a temporary location.
             let alert = NSAlert()
-            alert.messageText = "Relaunch is uninstalled"
-            alert.informativeText = "Its settings are gone, but the app couldn't be moved to the Trash. "
-                + "Drag Relaunch to the Trash to finish."
+            alert.messageText = "My Relaunch could not be moved to the Trash"
+            alert.informativeText = "Layout and settings remain preserved. Drag MyRelaunch.app to the Trash manually."
             NSApp.activate()
             alert.runModal()
         }

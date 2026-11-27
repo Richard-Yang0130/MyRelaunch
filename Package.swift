@@ -1,15 +1,15 @@
-// swift-tools-version:6.0
+// swift-tools-version:6.2
 import PackageDescription
 
 let package = Package(
-    name: "Relaunch",
-    platforms: [.macOS(.v14)],
+    name: "MyRelaunch",
+    platforms: [.macOS(.v26)],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
     ],
     targets: [
         .executableTarget(
-            name: "Relaunch",
+            name: "MyRelaunch",
             dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Relaunch",
             swiftSettings: [.swiftLanguageMode(.v5)],
@@ -19,6 +19,12 @@ let package = Package(
                 // scripts/build.sh copies Sparkle.framework into Contents/Frameworks.
                 .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"]),
             ]
+        ),
+        .testTarget(
+            name: "MyRelaunchTests",
+            dependencies: ["MyRelaunch"],
+            path: "Tests/MyRelaunchTests",
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]
 )
