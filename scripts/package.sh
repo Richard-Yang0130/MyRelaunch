@@ -1,15 +1,24 @@
 #!/bin/bash
 # Builds MyRelaunch.app and creates release artifacts without replacing files.
 set -euo pipefail
+set -o noclobber
 cd "$(dirname "$0")/.."
-
-scripts/build.sh
 
 mkdir -p dist
 ZIP=dist/MyRelaunch.zip
 DMG=dist/MyRelaunch.dmg
 for artifact in "$ZIP" "$DMG" "$ZIP.sha256" "$DMG.sha256"; do
-  if [ -e "$artifact" ]; then
+  if [ -e "$artifact" ] || [ -L "$artifact" ]; then
+    echo "Refusing to replace $artifact; move it aside before packaging." >&2
+    exit 1
+  fi
+done
+
+scripts/build.sh
+
+# Recheck after building so a pre-existing artifact is never replaced.
+for artifact in "$ZIP" "$DMG" "$ZIP.sha256" "$DMG.sha256"; do
+  if [ -e "$artifact" ] || [ -L "$artifact" ]; then
     echo "Refusing to replace $artifact; move it aside before packaging." >&2
     exit 1
   fi

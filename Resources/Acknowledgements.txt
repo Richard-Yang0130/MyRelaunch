@@ -1,0 +1,43 @@
+My Relaunch Acknowledgements
+============================
+
+Relaunch
+--------
+
+My Relaunch is based on Relaunch, an independent project by Ahmed Alghali.
+Upstream source: https://github.com/STACK-42/relaunch
+
+The Relaunch copyright notice and complete MIT license are preserved below.
+My Relaunch modifications do not imply endorsement by Ahmed Alghali, Relaunch,
+or Apple Inc.
+
+MIT License
+
+Copyright (c) 2026 Ahmed Alghali
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Sparkle
+-------
+
+My Relaunch includes Sparkle by the Sparkle Project and its contributors.
+Upstream source: https://github.com/sparkle-project/Sparkle
+
+The complete Sparkle license, including its external license notices, is
+provided in Sparkle-LICENSE.txt alongside this file in the application bundle.

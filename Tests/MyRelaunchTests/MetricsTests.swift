@@ -18,9 +18,9 @@ final class MetricsTests: XCTestCase {
 
     func testFolderPagingAndPanelGeometry() {
         let folder = FolderMetrics(grid: grid, count: 50)
-        XCTAssertEqual(folder.cols, 6)
-        XCTAssertEqual(folder.capacity, 18)
-        XCTAssertEqual(folder.pages, 3)
+        XCTAssertEqual(folder.cols, 4)
+        XCTAssertEqual(folder.capacity, 12)
+        XCTAssertEqual(folder.pages, 5)
         XCTAssertEqual(folder.rows, 3)
         XCTAssertEqual(folder.panelRect.midX, grid.W / 2)
         XCTAssertEqual(folder.panelRect.midY, grid.H / 2)

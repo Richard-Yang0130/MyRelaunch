@@ -1,5 +1,7 @@
 import AppKit
 import os
+import QuartzCore
+import ServiceManagement
 import SwiftUI
 
 /// Full-screen, borderless, above the Dock and menu bar, on every Space.
@@ -29,6 +31,7 @@ final class RelaunchWindow: NSPanel {
     override var canBecomeMain: Bool { true }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = RelaunchModel()
     private var window: RelaunchWindow!
@@ -36,30 +39,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var monitors: [Any] = []
     private var watchers: [DispatchSourceFileSystemObject] = []
     private var rescanWork: DispatchWorkItem?
+    private var appearanceObservation: NSKeyValueObservation?
+    private var benchmark: PerformanceBenchmark?
+    private var activeOpening: PerformanceProbe.Opening?
+    private var hasOpened = false
     private var cornerArmed = true
-    private var activity: NSObjectProtocol?
+    private var isTerminating = false
 
     private var isShown: Bool { window.isVisible && !model.isHiding }
+    private var keepsVisibleForCapture: Bool { ProcessInfo.processInfo.environment["MYRELAUNCH_CAPTURE"] == "1" }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if CommandLine.arguments.contains("--uninstall") { return Uninstaller.run() }
+        if CommandLine.arguments.contains("--uninstall") { return Uninstaller.runLocalized() }
         let launchedAtLogin = Self.launchedAsLoginItem || CommandLine.arguments.contains("--background")
             || Updater.consumeRelaunchFlag()
         NSApp.mainMenu = Self.makeMenu()
-        // Relaunch spends nearly all its time hidden, which is exactly when
-        // App Nap throttles an app. A napping Relaunch handled the pinch
-        // seconds late. It idles at 0% CPU, so staying awake costs nothing.
-        activity = ProcessInfo.processInfo.beginActivity(
-            options: .userInitiatedAllowingIdleSystemSleep, reason: "Opens instantly on the pinch")
-
-        let t0 = CFAbsoluteTimeGetCurrent()
+        // No permanent ProcessInfo assertion: App Nap remains available while
+        // the launcher is hidden. Visible icon/wallpaper work is scoped to a session.
         model.bootstrap()
-        NSLog("MyRelaunch: catalog of \(model.catalog.count) apps ready in %.0f ms", (CFAbsoluteTimeGetCurrent() - t0) * 1000)
-
+        model.accessibilityReduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         window = RelaunchWindow(model: model)
         model.onHide = { [weak self] in
+            guard let self else { return }
             debugLog("orderOut")
-            self?.window.orderOut(nil)
+            self.window.orderOut(nil)
+            if let opening = self.activeOpening {
+                PerformanceProbe.shared.markClosed(opening)
+                self.activeOpening = nil
+            }
             // Only after an alert activated the app: hand focus back.
             if NSApp.isActive { NSApp.hide(nil) }
             Updater.shared.installIfPending()
@@ -77,35 +84,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let nc = NotificationCenter.default
         nc.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            guard let self, self.isShown else { return }
-            debugLog("resigned active -> hide")
-            self.model.hide()
+            Task { @MainActor [weak self] in
+                guard let self, self.isShown, !self.keepsVisibleForCapture else { return }
+                debugLog("resigned active -> hide")
+                self.model.hide()
+            }
         }
         // The panel can be key while the app is inactive, so also hide when
         // another window or app takes the keyboard.
         nc.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in
-            guard let self, self.isShown else { return }
-            debugLog("resigned key -> hide")
-            self.model.hide()
+            Task { @MainActor [weak self] in
+                guard let self, self.isShown, !self.keepsVisibleForCapture else { return }
+                debugLog("resigned key -> hide")
+                self.model.hide()
+            }
         }
         nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
-            Wallpaper.prewarm()
-            guard let self, self.isShown, let screen = self.window.screen else { return }
-            self.place(on: screen)
+            Task { @MainActor [weak self] in
+                guard let self, self.isShown, let screen = self.window.screen else { return }
+                self.place(on: screen)
+                self.model.refreshWallpaper(for: screen, appearance: NSApp.effectiveAppearance)
+            }
         }
-        // Each Space can have its own wallpaper.
+        appearanceObservation = NSApp.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in self?.refreshCurrentWallpaper() }
+        }
+        // A Space transition invalidates the old display context immediately;
+        // no prewarm or late result is allowed to publish into the next Space.
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            Wallpaper.prewarm()
-            // Switching Spaces some other way (Control-arrow, Mission Control).
-            guard let self, self.window.isVisible else { return }
-            debugLog("space changed -> hide now")
-            self.model.hideNow()
+            Task { @MainActor [weak self] in
+                guard let self, self.window.isVisible else { return }
+                debugLog("space changed -> hide now")
+                self.model.hideNow()
+            }
         }
 
         if !launchedAtLogin {
-            if PinchGesture.enabled { SystemPinch.offerTakeover() }
+            if PinchGesture.enabled { offerLocalizedPinchTakeover() }
             show()
+        }
+        benchmark = PerformanceBenchmark.startIfEnabled(
+            environment: ProcessInfo.processInfo.environment,
+            model: model,
+            show: { [weak self] in self?.show() },
+            hide: { [weak self] in self?.model.hide() }
+        )
+        if keepsVisibleForCapture {
+            let query = ProcessInfo.processInfo.environment["MYRELAUNCH_CAPTURE_QUERY"]
+            let pageOffset = ProcessInfo.processInfo.environment["MYRELAUNCH_CAPTURE_PAGE_OFFSET"].flatMap(Double.init)
+            let capturePage = ProcessInfo.processInfo.environment["MYRELAUNCH_CAPTURE_PAGE"].flatMap(Int.init)
+            if query != nil || pageOffset != nil || capturePage != nil {
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    for _ in 0..<100 {
+                        if self.model.isStableForBenchmark {
+                            if let query, !query.isEmpty { self.model.setQuery(query) }
+                            if let capturePage { self.model.setPage(capturePage, ctx: .main, animated: false) }
+                            if let pageOffset {
+                                self.model.main.trackPosition(CGFloat(self.model.main.page) - CGFloat(pageOffset))
+                            }
+                            debugLog("capture query=\(query ?? "nil") results=\(self.model.results.count) offset=\(pageOffset ?? 0) visibility=\(self.model.visibility)")
+                            return
+                        }
+                        try? await Task.sleep(nanoseconds: 50_000_000)
+                    }
+                }
+            }
         }
     }
 
@@ -121,46 +166,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func show() {
+        let performanceOpening = PerformanceProbe.shared.beginOpening(kind: hasOpened ? .warm : .cold)
+        hasOpened = true
+        activeOpening = performanceOpening
+
         let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main!
+        let screen: NSScreen
+        if keepsVisibleForCapture, ProcessInfo.processInfo.environment["MYRELAUNCH_CAPTURE_MAIN_SCREEN"] == "1" {
+            screen = NSScreen.screens.first ?? NSScreen.main!
+        } else {
+            screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main!
+        }
         let t0 = CFAbsoluteTimeGetCurrent()
         place(on: screen)
-        model.prepareToShow()
-
-        // The background must be final before the fade starts. Normally it was
-        // rendered ahead of time; on a cold start, wait briefly for it, and if
-        // it's still late, cross-fade it in rather than swapping it.
-        var started = false
-        let start = { [weak self] in
-            guard let self, !started else { return }
-            started = true
-            self.model.animateIn()
-            debugLog("animate in, wallpaper ready=\(self.model.wallpaper != nil) key=\(self.window.isKeyWindow)")
-        }
-        if let ready = Wallpaper.cached(for: screen) {
-            model.wallpaper = ready
-            DispatchQueue.main.async(execute: start)
-        } else {
-            Wallpaper.blurred(for: screen) { [weak self] image in
-                guard let self else { return }
-                if started {
-                    withAnimation(.easeInOut(duration: 0.35)) { self.model.wallpaper = image }
-                } else {
-                    self.model.wallpaper = image
-                    DispatchQueue.main.async(execute: start)
-                }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: start)
-        }
+        let opening = model.prepareToShow()
+        // Static wallpaper comes only from NSWorkspace's public screen mapping.
+        // A cold image load never blocks presentation; its latest committed result
+        // publishes image + luminance together when ready.
+        model.refreshWallpaper(for: screen, appearance: NSApp.effectiveAppearance)
 
         // Don't activate the app. Activating switches to a Space that holds one
         // of its windows (AppKit's text-input helpers stay on the Space they
         // were made on), and the round trip through the window server is slow.
-        // The panel takes the keyboard without it, and the app in front stays
-        // in front, so closing needs no hand-back either.
         if NSApp.isHidden { NSApp.unhideWithoutActivation() }
         window.makeKeyAndOrderFront(nil)
+        PerformanceProbe.shared.markShow(performanceOpening)
+        markFirstFrameCommitAfterDisplay(performanceOpening)
+        model.animateIn(opening, performanceOpening: performanceOpening)
         debugLog("show on \(screen.frame) in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) ms, key=\(window.isKeyWindow)")
+    }
+
+    /// Surround the real AppKit display with a Core Animation transaction. Its
+    /// completion is a frame-commit callback, not a timer standing in for one.
+    private func markFirstFrameCommitAfterDisplay(_ opening: PerformanceProbe.Opening) {
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self,
+                      self.activeOpening == opening,
+                      self.window.isVisible,
+                      self.model.visibility == .presenting || self.model.visibility == .visible
+                else { return }
+                PerformanceProbe.shared.markFirstFrameCommit(opening)
+            }
+        }
+        window.contentView?.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        CATransaction.commit()
+    }
+
+    private func refreshCurrentWallpaper() {
+        guard isShown, let screen = window.screen else { return }
+        model.refreshWallpaper(for: screen, appearance: NSApp.effectiveAppearance)
     }
 
     private func place(on screen: NSScreen) {
@@ -173,13 +230,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func installMonitors() {
         monitors.append(NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
-            guard let self, self.isShown else { return e }
+            guard let self, self.isShown, e.window == nil || e.window == self.window else { return e }
             return self.model.handleKey(e) ? nil : e
         } as Any)
         monitors.append(NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
-            guard let self, self.isShown else { return e }
-            self.model.handleScroll(e)
-            return nil
+            guard let self, self.isShown, e.window == nil || e.window == self.window else { return e }
+            return self.model.handleScroll(e) ? nil : e
         } as Any)
         monitors.append(NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] e in
             let held = e.modifierFlags.intersection(.deviceIndependentFlagsMask) == .option
@@ -245,19 +301,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Wallpaper
 
-    /// Re-renders the blurred wallpaper when the user picks a new one, so the
-    /// next open never has to wait for it.
+    /// Watches changes only while visible. The Store is an event source, not a
+    /// wallpaper resolver; the coordinator still obtains the image through the
+    /// public NSWorkspace screen mapping and defaults dynamic resolution to nil.
     private func watchWallpaper() {
-        Wallpaper.prewarm()
         let store = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store")
         let fd = open(store.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let src = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename], queue: .main)
         var pending: DispatchWorkItem?
-        src.setEventHandler {
+        src.setEventHandler { [weak self] in
             pending?.cancel()
-            let work = DispatchWorkItem { Wallpaper.prewarm() }
+            let work = DispatchWorkItem { [weak self] in self?.refreshCurrentWallpaper() }
             pending = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
         }
@@ -282,14 +338,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func scheduleRescan() {
         rescanWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            DispatchQueue.global(qos: .utility).async {
-                let apps = AppCatalog.scan()
-                DispatchQueue.main.async { self?.model.applyCatalog(apps) }
-            }
-        }
+        let work = DispatchWorkItem { [weak self] in self?.model.refreshCatalog() }
         rescanWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
+    }
+
+    /// Stop accepting edits, submit any canceled debounce, and let the single
+    /// repository writer finish its newest revision before AppKit terminates.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if isTerminating { return .terminateLater }
+        isTerminating = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            if let error = await model.finishPersistence() {
+                isTerminating = false
+                let alert = NSAlert()
+                alert.messageText = L10n.text("error.quitSave.title")
+                alert.informativeText = L10n.format("error.quitSave.message", error.localizedDescription)
+                NSApp.unhide(nil)
+                NSApp.activate()
+                alert.runModal()
+                sender.reply(toApplicationShouldTerminate: false)
+                return
+            }
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
+    private func offerLocalizedPinchTakeover() {
+        let asked = "askedSystemPinch"
+        guard SystemPinch.isEnabled, !UserDefaults.standard.bool(forKey: asked) else { return }
+        UserDefaults.standard.set(true, forKey: asked)
+        let alert = NSAlert()
+        alert.messageText = L10n.text("pinch.offer.title")
+        alert.informativeText = L10n.text("pinch.offer.message")
+        alert.addButton(withTitle: L10n.text("pinch.offer.enable"))
+        alert.addButton(withTitle: L10n.text("action.notNow"))
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn {
+            SystemPinch.set(false)
+        } else {
+            UserDefaults.standard.set(false, forKey: "turnedOffSystemPinch")
+        }
     }
 
     // MARK: Misc
@@ -306,22 +397,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Quit My Relaunch", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: L10n.text("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: L10n.text("menu.edit"))
+        edit.addItem(withTitle: L10n.text("menu.undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: L10n.text("menu.redo"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L10n.text("menu.cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L10n.text("menu.copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L10n.text("menu.paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L10n.text("menu.selectAll"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
         return main
+    }
+}
+
+extension Uninstaller {
+    /// Localized front end for the existing uninstall flow. Keeping the flow
+    /// here leaves the system integration module and its behavior untouched.
+    static func confirmAndRunLocalized() {
+        let alert = NSAlert()
+        alert.messageText = L10n.text("uninstall.confirm.title")
+        var details = L10n.text("uninstall.confirm.base")
+        if SystemPinch.relaunchTurnedItOff { details += L10n.text("uninstall.confirm.pinch") }
+        alert.informativeText = details + L10n.text("punctuation.fullStop")
+        alert.addButton(withTitle: L10n.text("action.uninstall"))
+        alert.addButton(withTitle: L10n.text("action.cancel"))
+        alert.buttons[0].hasDestructiveAction = true
+        NSApp.unhide(nil)
+        NSApp.activate()
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        runLocalized()
+    }
+
+    static func runLocalized() {
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.myrelaunch.launchpad"
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        where app != NSRunningApplication.current {
+            app.terminate()
+        }
+        if SystemPinch.relaunchTurnedItOff { SystemPinch.set(true, wait: true) }
+        do { try SMAppService.mainApp.unregister() } catch {
+            debugLog("uninstall: login item: \(error.localizedDescription)")
+        }
+
+        let app = Bundle.main.bundleURL
+        do {
+            try FileManager.default.trashItem(at: app, resultingItemURL: nil)
+            debugLog("uninstall: moved \(app.path) to the Trash; layout preserved")
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = L10n.text("uninstall.error.title")
+            alert.informativeText = L10n.text("uninstall.error.message")
+            NSApp.activate()
+            alert.runModal()
+        }
+        NSApp.terminate(nil)
     }
 }
 

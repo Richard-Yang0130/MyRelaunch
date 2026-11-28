@@ -28,7 +28,9 @@ install() {
     dest="$HOME/Applications"
   fi
   mkdir -p "$dest"
-  [ ! -e "$dest/MyRelaunch.app" ] || fail "$dest/MyRelaunch.app already exists. Move it aside before installing; no files were replaced."
+  if [ -e "$dest/MyRelaunch.app" ] || [ -L "$dest/MyRelaunch.app" ]; then
+    fail "$dest/MyRelaunch.app already exists. Move it aside before installing; no files were replaced."
+  fi
   ditto build/MyRelaunch.app "$dest/MyRelaunch.app"
   say "Installed $dest/MyRelaunch.app"
   say "Drag My Relaunch into the Dock, then click it to open the launcher."

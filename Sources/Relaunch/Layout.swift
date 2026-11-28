@@ -2,14 +2,14 @@ import Foundation
 
 /// A folder groups apps on the grid. Apps are stored flat; paging inside the
 /// folder is derived from the folder panel's capacity.
-struct Folder: Codable, Hashable, Identifiable {
+struct Folder: Codable, Hashable, Identifiable, Sendable {
     var id = UUID()
     var name: String
     var apps: [String]
 }
 
 /// One slot on a page: either an app (by catalog id) or a folder.
-enum Entry: Hashable, Identifiable {
+enum Entry: Hashable, Identifiable, Sendable {
     case app(String)
     case folder(Folder)
 
@@ -47,8 +47,50 @@ extension Entry: Codable {
     }
 }
 
+/// Recovery information for applications which are temporarily absent from a
+/// successful catalog scan. Entry identity remains the catalog/bundle identity;
+/// URLs are persisted separately by LayoutRepository.
+struct LayoutRecovery: Codable, Equatable, Sendable {
+    enum Container: Codable, Equatable, Sendable {
+        case main(page: Int)
+        case folder(UUID)
+    }
+
+    struct Application: Codable, Equatable, Sendable {
+        let container: Container
+        let index: Int
+        /// Entry.id on the main grid, or an application ID inside a folder.
+        let successorID: String?
+        let ordinal: Int
+        let layoutRevision: UInt64
+    }
+
+    var applications: [String: Application] = [:]
+    /// Advances only for user layout edits, not for directory reconciliation.
+    /// A missing app can therefore distinguish an untouched layout from one
+    /// which was reorganized while it was unavailable.
+    var layoutRevision: UInt64 = 0
+
+    init(
+        applications: [String: Application] = [:],
+        layoutRevision: UInt64 = 0
+    ) {
+        self.applications = applications
+        self.layoutRevision = layoutRevision
+    }
+
+    mutating func markEdited() {
+        layoutRevision &+= 1
+    }
+}
+
 /// Pure functions over `[[Entry]]` (pages of entries).
 enum Layout {
+    struct Reconciliation: Equatable, Sendable {
+        let pages: [[Entry]]
+        let recovery: LayoutRecovery
+    }
+
     /// Cascades overflow onto following pages, iOS/Launchpad style.
     static func normalize(_ pages: [[Entry]], capacity: Int, removeEmpty: Bool) -> [[Entry]] {
         var out = pages
@@ -90,30 +132,157 @@ enum Layout {
         }
     }
 
-    /// Drops unknown/duplicate apps, removes empty folders and appends newly
-    /// installed apps to the end, the way Launchpad did.
+    /// Compatibility wrapper for callers which only need the visible pages.
     static func reconcile(_ pages: [[Entry]], catalog: [String: AppInfo], capacity: Int) -> [[Entry]] {
+        reconcileWithRecovery(pages, catalog: catalog, capacity: capacity).pages
+    }
+
+    /// Removes temporarily absent apps without consuming visible slots and
+    /// retains enough stable identity/order information to restore them later.
+    /// A failed scan never reaches this function.
+    static func reconcileWithRecovery(
+        _ pages: [[Entry]],
+        catalog: [String: AppInfo],
+        capacity: Int,
+        recovery existingRecovery: LayoutRecovery = LayoutRecovery()
+    ) -> Reconciliation {
+        var recovery = existingRecovery
         var seen = Set<String>()
-        var out: [[Entry]] = pages.map { page in
-            page.compactMap { e -> Entry? in
-                switch e {
-                case .app(let a):
-                    guard catalog[a] != nil, seen.insert(a).inserted else { return nil }
-                    return e
-                case .folder(var f):
-                    f.apps = f.apps.filter { catalog[$0] != nil && seen.insert($0).inserted }
-                    return f.apps.isEmpty ? nil : .folder(f)
+        var ordinal = 0
+        let flattened = pages.flatMap { $0 }
+        var flattenedIndex = 0
+
+        var out: [[Entry]] = pages.enumerated().map { pageIndex, page in
+            page.enumerated().compactMap { entryIndex, entry -> Entry? in
+                defer { flattenedIndex += 1 }
+                switch entry {
+                case .app(let id):
+                    let originalOrdinal = ordinal
+                    ordinal += 1
+                    guard catalog[id] != nil else {
+                        if recovery.applications[id] == nil {
+                            recovery.applications[id] = LayoutRecovery.Application(
+                                container: .main(page: pageIndex),
+                                index: entryIndex,
+                                successorID: flattenedIndex + 1 < flattened.count
+                                    ? flattened[flattenedIndex + 1].id : nil,
+                                ordinal: originalOrdinal,
+                                layoutRevision: recovery.layoutRevision
+                            )
+                        }
+                        return nil
+                    }
+                    guard seen.insert(id).inserted else { return nil }
+                    recovery.applications.removeValue(forKey: id)
+                    return entry
+
+                case .folder(var folder):
+                    let folderID = folder.id
+                    let originalApps = folder.apps
+                    folder.apps = originalApps.enumerated().compactMap { index, id in
+                        let originalOrdinal = ordinal
+                        ordinal += 1
+                        guard catalog[id] != nil else {
+                            if recovery.applications[id] == nil {
+                                recovery.applications[id] = LayoutRecovery.Application(
+                                    container: .folder(folderID),
+                                    index: index,
+                                    successorID: index + 1 < originalApps.count
+                                        ? originalApps[index + 1] : nil,
+                                    ordinal: originalOrdinal,
+                                    layoutRevision: recovery.layoutRevision
+                                )
+                            }
+                            return nil
+                        }
+                        guard seen.insert(id).inserted else { return nil }
+                        recovery.applications.removeValue(forKey: id)
+                        return id
+                    }
+                    return folder.apps.isEmpty ? nil : .folder(folder)
                 }
             }
         }
+
+        // Dictionary order must not affect restoration. Original app order is
+        // stable across scans; bundle identity is a deterministic tie-breaker.
+        let restored = recovery.applications
+            .filter { catalog[$0.key] != nil && !seen.contains($0.key) }
+            .sorted {
+                if $0.value.ordinal != $1.value.ordinal {
+                    return $0.value.ordinal < $1.value.ordinal
+                }
+                return $0.key < $1.key
+            }
+        for (id, metadata) in restored {
+            restore(
+                id,
+                metadata: metadata,
+                pages: &out,
+                unchanged: metadata.layoutRevision == recovery.layoutRevision
+            )
+            seen.insert(id)
+            recovery.applications.removeValue(forKey: id)
+        }
+
         let missing = catalog.values
             .filter { !seen.contains($0.id) }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted {
+                let order = $0.name.localizedStandardCompare($1.name)
+                return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+            }
         if !missing.isEmpty {
             if out.isEmpty { out = [[]] }
             out[out.count - 1].append(contentsOf: missing.map { .app($0.id) })
         }
-        return normalize(out, capacity: capacity, removeEmpty: true)
+        return Reconciliation(
+            pages: normalize(out, capacity: capacity, removeEmpty: true),
+            recovery: recovery
+        )
+    }
+
+    private static func restore(
+        _ id: String,
+        metadata: LayoutRecovery.Application,
+        pages: inout [[Entry]],
+        unchanged: Bool
+    ) {
+        if pages.isEmpty { pages = [[]] }
+        let app = Entry.app(id)
+
+        switch metadata.container {
+        case .main(let originalPage):
+            if unchanged, pages.indices.contains(originalPage),
+               metadata.index >= 0, metadata.index <= pages[originalPage].count {
+                pages[originalPage].insert(app, at: metadata.index)
+                return
+            }
+            if let successor = metadata.successorID,
+               let location = locate(successor, in: pages) {
+                pages[location.page].insert(app, at: location.index)
+                return
+            }
+            let page = pages.indices.contains(originalPage) ? originalPage : pages.count - 1
+            pages[page].append(app)
+
+        case .folder(let folderID):
+            let entryID = Entry.folder(Folder(id: folderID, name: "", apps: [])).id
+            guard let location = locate(entryID, in: pages),
+                  case .folder(var folder) = pages[location.page][location.index]
+            else {
+                pages[pages.count - 1].append(app)
+                return
+            }
+            if unchanged, metadata.index >= 0, metadata.index <= folder.apps.count {
+                folder.apps.insert(id, at: metadata.index)
+            } else if let successor = metadata.successorID,
+                      let index = folder.apps.firstIndex(of: successor) {
+                folder.apps.insert(id, at: index)
+            } else {
+                folder.apps.append(id)
+            }
+            pages[location.page][location.index] = .folder(folder)
+        }
     }
 
     /// Drops `app` onto the entry `target`: joins a folder or creates one.
@@ -203,33 +372,11 @@ enum Layout {
     }
 }
 
-/// Persists the layout as JSON in Application Support.
+/// Location compatibility only. All reads, migration and writes belong to
+/// LayoutRepository; no silent LayoutStore load/save path remains.
 enum LayoutStore {
-    private struct File: Codable {
-        var version = 1
-        var pages: [[Entry]]
-    }
-
     static var directory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("MyRelaunch", isDirectory: true)
-    }
-
-    static var url: URL {
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory.appendingPathComponent("layout.json")
-    }
-
-    static func load() -> [[Entry]]? {
-        guard let data = try? Data(contentsOf: url),
-              let file = try? JSONDecoder().decode(File.self, from: data) else { return nil }
-        return file.pages
-    }
-
-    static func save(_ pages: [[Entry]]) {
-        let enc = JSONEncoder()
-        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-        guard let data = try? enc.encode(File(pages: pages)) else { return }
-        try? data.write(to: url, options: .atomic)
     }
 }

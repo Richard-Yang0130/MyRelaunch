@@ -19,4 +19,5 @@ jobs:
       - name: Check the bundle launches its binary
         run: |
           test -x build/MyRelaunch.app/Contents/MacOS/MyRelaunch
+          test -d build/MyRelaunch.app/Contents/Resources/MyRelaunch_MyRelaunch.bundle
           codesign --verify --verbose build/MyRelaunch.app

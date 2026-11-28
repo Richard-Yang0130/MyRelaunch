@@ -1,0 +1,450 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "accessibility.gridPosition" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %1$ld 页，第 %2$ld 项，共 %3$ld 项" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Page %1$ld, item %2$ld of %3$ld" } }
+      }
+    },
+    "accessibility.itemPosition" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %1$ld 项，共 %2$ld 项" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item %1$ld of %2$ld" } }
+      }
+    },
+    "accessibility.removedFromFolder" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已将 %1$@ 移出文件夹 %2$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Moved %1$@ out of %2$@" } }
+      }
+    },
+    "accessibility.ungroupedFolder" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已解散文件夹 %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ungrouped folder %@" } }
+      }
+    },
+    "accessibility.valueSeparator" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@；%2$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } }
+      }
+    },
+    "action.cancel" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "取消" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "action.notNow" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂不" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not Now" } }
+      }
+    },
+    "action.ok" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "好" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } }
+      }
+    },
+    "action.open" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open" } }
+      }
+    },
+    "action.openFolder" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开文件夹" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Folder" } }
+      }
+    },
+    "action.removeFromFolder" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从文件夹中移除" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove from Folder" } }
+      }
+    },
+    "action.retry" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重试" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry" } }
+      }
+    },
+    "action.showInFinder" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在访达中显示" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show in Finder" } }
+      }
+    },
+    "action.ungroupFolder" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "解散文件夹" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ungroup Folder" } }
+      }
+    },
+    "action.uninstall" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卸载" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Uninstall" } }
+      }
+    },
+    "app.name" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "My Relaunch" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "My Relaunch" } }
+      }
+    },
+    "application.fallback" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application" } }
+      }
+    },
+    "error.launch.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法打开%@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Couldn’t Open %@" } }
+      }
+    },
+    "error.launchpadUnavailable.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未找到可读取的旧 Launchpad 布局。" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No readable legacy Launchpad layout was found." } }
+      }
+    },
+    "error.launchpadUnavailable.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Launchpad 布局不可用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Launchpad Layout Unavailable" } }
+      }
+    },
+    "error.layoutLoad.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "现有布局文件已保留。%@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your existing layout files were preserved. %@" } }
+      }
+    },
+    "error.layoutLoad.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法加载布局" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Layout Could Not Be Loaded" } }
+      }
+    },
+    "error.layoutRecovered.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "损坏的主文件保留在%@，未作修改。" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The damaged primary file was left untouched at %@." } }
+      }
+    },
+    "error.layoutRecovered.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已从备份恢复布局" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Layout Recovered from Backup" } }
+      }
+    },
+    "error.layoutSave.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内存中的布局未更改，之前的文件已保留。%@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The in-memory layout is unchanged and the previous files were preserved. %@" } }
+      }
+    },
+    "error.layoutSave.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法保存布局" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Layout Could Not Be Saved" } }
+      }
+    },
+    "error.originalLocation" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "原位置" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "its original location" } }
+      }
+    },
+    "error.quitSave.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未有意删除任何内容。检查布局位置后重试退出。\n%@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nothing was intentionally deleted. Retry Quit after checking the layout location.\n%@" } }
+      }
+    },
+    "error.quitSave.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "My Relaunch 无法在退出前保存" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "My Relaunch Couldn’t Save Before Quitting" } }
+      }
+    },
+    "error.scan.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仍在使用之前的应用和布局快照。%@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The previous application and layout snapshot is still in use. %@" } }
+      }
+    },
+    "error.scan.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用扫描失败" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application Scan Failed" } }
+      }
+    },
+    "error.systemNoRunningApplication" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统未返回正在运行的应用。" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The system returned no running application." } }
+      }
+    },
+    "folder.accessibilityLabel" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹 %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Folder %@" } }
+      }
+    },
+    "folder.applications.one" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%ld 个应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%ld application" } }
+      }
+    },
+    "folder.applications.other" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%ld 个应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%ld applications" } }
+      }
+    },
+    "folder.name" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹名称" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Folder name" } }
+      }
+    },
+    "folder.untitled" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未命名文件夹" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Untitled Folder" } }
+      }
+    },
+    "grid.label" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Applications" } }
+      }
+    },
+    "menu.checkUpdates" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查更新…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check for Updates…" } }
+      }
+    },
+    "menu.copy" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "拷贝" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy" } }
+      }
+    },
+    "menu.cut" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剪切" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cut" } }
+      }
+    },
+    "menu.edit" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "编辑" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } }
+      }
+    },
+    "menu.openAtLogin" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "登录时打开" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open at Login" } }
+      }
+    },
+    "menu.paste" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "粘贴" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste" } }
+      }
+    },
+    "menu.pinchOnly" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "捏合仅打开 My Relaunch" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pinch Opens Only My Relaunch" } }
+      }
+    },
+    "menu.quit" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出 My Relaunch" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quit My Relaunch" } }
+      }
+    },
+    "menu.redo" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重做" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Redo" } }
+      }
+    },
+    "menu.resetLayout" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "还原默认布局" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset to Default Layout" } }
+      }
+    },
+    "menu.restoreLaunchpad" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复 Launchpad 布局" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Launchpad Layout" } }
+      }
+    },
+    "menu.selectAll" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全选" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Select All" } }
+      }
+    },
+    "menu.undo" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "撤销" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Undo" } }
+      }
+    },
+    "menu.uninstall" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卸载 My Relaunch…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Uninstall My Relaunch…" } }
+      }
+    },
+    "page.current" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前页" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Current page" } }
+      }
+    },
+    "page.label" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分页" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pages" } }
+      }
+    },
+    "page.status" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %1$ld 页，共 %2$ld 页" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Page %1$ld of %2$ld" } }
+      }
+    },
+    "pinch.offer.enable" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将捏合手势用于 My Relaunch" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use Pinch for My Relaunch" } }
+      }
+    },
+    "pinch.offer.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "拇指和三指捏合也会打开 macOS 的应用视图，而且系统设置中的开关目前无法关闭它。My Relaunch 可以关闭 macOS 的捏合手势，使该手势仅打开 My Relaunch。Apple 的应用视图仍可通过 ⌘Space 打开，张开手指仍会显示桌面。\n\n之后可以右键点按 My Relaunch 背景更改此设置。" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pinching thumb and three fingers also opens macOS's Apps view, and its switch in System Settings doesn't turn off. My Relaunch can turn off macOS's pinch so the gesture opens only My Relaunch. Apple's Apps view stays one ⌘Space away, and spreading still shows the desktop.\n\nYou can change this later by right-clicking the My Relaunch background." } }
+      }
+    },
+    "pinch.offer.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用触控板捏合手势打开 My Relaunch？" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use the trackpad pinch for My Relaunch?" } }
+      }
+    },
+    "punctuation.fullStop" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "。" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "." } }
+      }
+    },
+    "search.folderLocation" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } }
+      }
+    },
+    "search.hint" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入应用名称" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type an application name" } }
+      }
+    },
+    "search.label" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search applications" } }
+      }
+    },
+    "search.noMatching" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有匹配的应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No matching applications" } }
+      }
+    },
+    "search.noResults" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无结果" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Results" } }
+      }
+    },
+    "search.openHint" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开应用" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open application" } }
+      }
+    },
+    "search.prompt" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search" } }
+      }
+    },
+    "search.result.one" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%ld 个搜索结果" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%ld result" } }
+      }
+    },
+    "search.result.other" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%ld 个搜索结果" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%ld results" } }
+      }
+    },
+    "search.resultsLabel" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索结果" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search results" } }
+      }
+    },
+    "uninstall.confirm.base" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这会将 My Relaunch 移到废纸篓，并保留其布局和设置" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This moves My Relaunch to the Trash and preserves its layout and settings" } }
+      }
+    },
+    "uninstall.confirm.pinch" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "，并恢复 macOS 的捏合设置" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : ", and restores macOS's pinch setting" } }
+      }
+    },
+    "uninstall.confirm.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卸载 My Relaunch？" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Uninstall My Relaunch?" } }
+      }
+    },
+    "uninstall.error.message" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "布局和设置仍会保留。请手动将 MyRelaunch.app 拖到废纸篓。" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Layout and settings remain preserved. Drag MyRelaunch.app to the Trash manually." } }
+      }
+    },
+    "uninstall.error.title" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法将 My Relaunch 移到废纸篓" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "My Relaunch could not be moved to the Trash" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

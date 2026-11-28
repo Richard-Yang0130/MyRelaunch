@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "MyRelaunch",
+    defaultLocalization: "zh-Hans",
     platforms: [.macOS(.v26)],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
@@ -12,6 +13,7 @@ let package = Package(
             name: "MyRelaunch",
             dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Relaunch",
+            resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [
                 .linkedLibrary("sqlite3"),
