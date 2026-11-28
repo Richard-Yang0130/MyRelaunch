@@ -33,7 +33,16 @@ final class RelaunchWindow: NSPanel {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private struct WallpaperContext: Equatable {
+        let displayID: NSNumber?
+        let size: CGSize
+        let scale: CGFloat
+        let appearance: NSAppearance.Name
+    }
+
     let model = RelaunchModel()
+    private var statusItem: NSStatusItem?
+    private var wallpaperContext: WallpaperContext?
     private var window: RelaunchWindow!
     private var hotKey: HotKey?
     private var monitors: [Any] = []
@@ -73,10 +82,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         LoginItem.sync()
+        installStatusItem()
         installMonitors()
         installHotKey()
         installHotCorner()
-        installPinch()
+        if PinchGesture.enabled { installPinch() }
         watchApplicationFolders()
         watchWallpaper()
         Updater.shared.isShown = { [weak self] in self?.isShown ?? false }
@@ -101,9 +111,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.isShown, let screen = self.window.screen else { return }
-                self.place(on: screen)
-                self.model.refreshWallpaper(for: screen, appearance: NSApp.effectiveAppearance)
+                guard let self else { return }
+                if self.isShown, let screen = self.window.screen { self.place(on: screen) }
+                self.refreshCurrentWallpaper()
             }
         }
         appearanceObservation = NSApp.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
@@ -114,7 +124,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.window.isVisible else { return }
+                guard let self else { return }
+                self.wallpaperContext = nil
+                guard self.window.isVisible else { return }
                 debugLog("space changed -> hide now")
                 self.model.hideNow()
             }
@@ -123,6 +135,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !launchedAtLogin {
             if PinchGesture.enabled { offerLocalizedPinchTakeover() }
             show()
+        } else if let screen = NSScreen.main {
+            prepareWallpaper(on: screen)
         }
         benchmark = PerformanceBenchmark.startIfEnabled(
             environment: ProcessInfo.processInfo.environment,
@@ -183,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Static wallpaper comes only from NSWorkspace's public screen mapping.
         // A cold image load never blocks presentation; its latest committed result
         // publishes image + luminance together when ready.
-        model.refreshWallpaper(for: screen, appearance: NSApp.effectiveAppearance)
+        prepareWallpaper(on: screen)
 
         // Don't activate the app. Activating switches to a Space that holds one
         // of its windows (AppKit's text-input helpers stay on the Space they
@@ -216,17 +230,83 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refreshCurrentWallpaper() {
-        guard isShown, let screen = window.screen else { return }
-        model.refreshWallpaper(for: screen, appearance: NSApp.effectiveAppearance)
+        wallpaperContext = nil
+        if isShown, let screen = window.screen { prepareWallpaper(on: screen) }
+    }
+
+    private func prepareWallpaper(on screen: NSScreen) {
+        let appearance = NSApp.effectiveAppearance
+        let context = WallpaperContext(
+            displayID: screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
+            size: screen.frame.size,
+            scale: screen.backingScaleFactor,
+            appearance: appearance.name
+        )
+        if context == wallpaperContext, model.wallpaper != nil { return }
+        if context != wallpaperContext { model.invalidateWallpaper() }
+        wallpaperContext = context
+        model.refreshWallpaper(for: screen, appearance: appearance)
     }
 
     private func place(on screen: NSScreen) {
-        window.setFrame(screen.frame, display: false)
+        if window.frame != screen.frame { window.setFrame(screen.frame, display: false) }
         model.size = screen.frame.size
         model.topInset = screen.safeAreaInsets.top
     }
 
     // MARK: Input
+
+    private func installStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = item
+        let name = L10n.text("app.name")
+        let icon = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+            NSColor.black.setFill()
+            for center in [CGPoint(x: 4.5, y: 7), CGPoint(x: 9, y: 9), CGPoint(x: 13.5, y: 11)] {
+                let stroke = NSBezierPath(
+                    roundedRect: CGRect(x: -1.4, y: -4.6, width: 2.8, height: 9.2),
+                    xRadius: 1.1,
+                    yRadius: 1.1
+                )
+                var transform = AffineTransform(rotationByDegrees: -22)
+                transform.translate(x: center.x, y: center.y)
+                stroke.transform(using: transform)
+                stroke.fill()
+            }
+            return true
+        }
+        icon.isTemplate = true
+        icon.accessibilityDescription = name
+        item.button?.image = icon
+        item.button?.toolTip = name
+        item.button?.target = self
+        item.button?.action = #selector(statusItemClicked(_:))
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+    }
+
+    @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent, event.type == .rightMouseUp else {
+            toggle()
+            return
+        }
+        let menu = NSMenu()
+        let pinch = NSMenuItem(title: L10n.text("menu.enablePinch"), action: #selector(togglePinch), keyEquivalent: "")
+        pinch.target = self
+        pinch.state = PinchGesture.enabled ? .on : .off
+        menu.addItem(pinch)
+        menu.addItem(.separator())
+        menu.addItem(withTitle: L10n.text("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        NSMenu.popUpContextMenu(menu, with: event, for: sender)
+    }
+
+    @objc private func togglePinch() {
+        if PinchGesture.enabled {
+            PinchGesture.stop()
+            UserDefaults.standard.set(false, forKey: "pinch")
+        } else if installPinch() {
+            UserDefaults.standard.set(true, forKey: "pinch")
+        }
+    }
 
     private func installMonitors() {
         monitors.append(NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
@@ -254,8 +334,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Pinch in opens, spread out closes, like Launchpad's gesture.
-    private func installPinch() {
-        guard PinchGesture.enabled else { return }
+    @discardableResult
+    private func installPinch() -> Bool {
         PinchGesture.start { [weak self] kind in
             guard let self else { return }
             debugLog("pinch: \(kind)")

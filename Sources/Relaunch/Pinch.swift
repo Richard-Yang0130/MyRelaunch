@@ -54,6 +54,7 @@ final class PinchGesture {
     private static var ioPort: IONotificationPortRef?
     private static var ioIterators: [io_iterator_t] = []
     private static var mouseMonitors: [Any] = []
+    private static var workspaceObservers: [NSObjectProtocol] = []
     private static var lastFrame: CFAbsoluteTime = 0
     private static var lastConnect: CFAbsoluteTime = 0
 
@@ -82,6 +83,31 @@ final class PinchGesture {
         connect()
         watchForResets()
         return true
+    }
+
+    static func stop() {
+        handler = nil
+        reconnectWork?.cancel()
+        reconnectWork = nil
+        healthTimer?.invalidate()
+        healthTimer = nil
+        mouseMonitors.forEach { NSEvent.removeMonitor($0) }
+        mouseMonitors.removeAll()
+        let workspace = NSWorkspace.shared.notificationCenter
+        workspaceObservers.forEach { workspace.removeObserver($0) }
+        workspaceObservers.removeAll()
+        ioIterators.forEach { IOObjectRelease($0) }
+        ioIterators.removeAll()
+        if let ioPort { IONotificationPortDestroy(ioPort) }
+        ioPort = nil
+        if let api {
+            forEachDevice(devices) { device in
+                api.unregister(device, frameCallback)
+                api.stop(device)
+            }
+        }
+        devices = nil
+        api = nil
     }
 
     /// Re-subscribes after the trackpad driver resets. A reset (applying
@@ -142,11 +168,12 @@ final class PinchGesture {
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification,
                      NSWorkspace.sessionDidBecomeActiveNotification] {
-            workspace.addObserver(forName: name, object: nil, queue: .main) { note in
+            let observer = workspace.addObserver(forName: name, object: nil, queue: .main) { note in
                 debugLog("pinch: \(note.name.rawValue), reconnecting")
                 reconnect(after: 1)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 6) { reconnect(after: 0) }
             }
+            workspaceObservers.append(observer)
         }
 
         // A trackpad appearing or going away (driver reloads included).
@@ -176,8 +203,12 @@ final class PinchGesture {
             debugLog("pinch: cursor moving but no touches, reconnecting")
             reconnect(after: 0)
         }
-        mouseMonitors.append(NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: checkAlive) as Any)
-        mouseMonitors.append(NSEvent.addLocalMonitorForEvents(matching: .mouseMoved) { checkAlive($0); return $0 } as Any)
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: checkAlive) {
+            mouseMonitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { checkAlive($0); return $0 }) {
+            mouseMonitors.append(local)
+        }
 
         // Belt and braces: a device that quietly stopped gets restarted.
         healthTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in

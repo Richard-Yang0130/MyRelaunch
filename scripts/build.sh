@@ -72,7 +72,11 @@ plutil -lint "$APP/Contents/Info.plist" >/dev/null
 ICON_WORK="$(mktemp -d build/AppIcon.XXXXXX)"
 ICONSET="$ICON_WORK/AppIcon.iconset"
 mkdir -p "$ICONSET"
-swift scripts/make_icon.swift "$ICONSET"
+for size in 16 32 128 256 512; do
+  sips -z "$size" "$size" Resources/MyRelaunchIcon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+  retina_size=$((size * 2))
+  sips -z "$retina_size" "$retina_size" Resources/MyRelaunchIcon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
 # Sign inside out: Sparkle's helpers, then the framework, then the app.

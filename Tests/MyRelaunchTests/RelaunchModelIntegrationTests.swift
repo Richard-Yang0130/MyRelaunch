@@ -107,6 +107,33 @@ final class RelaunchModelIntegrationTests: XCTestCase {
     }
 
     @MainActor
+    func testBackgroundStartupPreloadsOnlyTheFirstPage() async throws {
+        let apps = (0..<20).map {
+            makeCatalogApplication(id: "app.\($0)", name: String(format: "App %02d", $0), index: $0)
+        }
+        let directory = try makeDirectory()
+        let recorder = IconProviderRecorder()
+        let iconService = CatalogIconService(callbackQueue: nil, iconProvider: { url in
+            recorder.load(url)
+            return Self.makeIcon()
+        })
+        let model = RelaunchModel(
+            repository: LayoutRepository(directory: directory),
+            catalogService: AppCatalogService(roots: [directory], callbackQueue: nil, scanner: { _ in .success(apps) }),
+            iconService: iconService
+        )
+        model.bootstrap()
+        await waitUntil { model.catalog.count == apps.count }
+        await waitUntil { apps.prefix(18).allSatisfy { iconService.cachedImage(for: $0) != nil } }
+        XCTAssertEqual(model.visibility, .hidden)
+        XCTAssertEqual(recorder.count, 18)
+
+        model.prepareToShow()
+        XCTAssertTrue(apps.prefix(18).allSatisfy { model.iconImage(for: $0.id) != nil })
+        XCTAssertEqual(recorder.count, 18)
+    }
+
+    @MainActor
     func testWarmReopenShowsCachedIconsImmediately() async throws {
         let app = makeCatalogApplication(id: "com.example.warm", name: "Warm", index: 0)
         let model = try makeModel(applications: [app])

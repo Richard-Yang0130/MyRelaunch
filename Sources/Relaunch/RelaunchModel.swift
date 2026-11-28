@@ -676,6 +676,7 @@ final class RelaunchModel {
 
     private func publishCatalog(_ snapshot: CatalogSnapshot) {
         let isFirstSnapshot = !hasCommittedCatalog
+        guard isFirstSnapshot || snapshot.applicationsByID != catalogApplications else { return }
         hasCommittedCatalog = true
         let previousPages = pages
         let previousRecovery = layoutRecovery
@@ -712,6 +713,11 @@ final class RelaunchModel {
         reconcileFolderPresentation()
         refreshSearchResults()
         synchronizeIconVisibility()
+        if visibility == .hidden {
+            for id in mainPageIconIDs() {
+                if let app = catalogApplications[id] { iconService.requestIcon(for: app, priority: .prefetch) }
+            }
+        }
 
         let contentChanged = nextPages != previousPages
             || layoutRecovery != previousRecovery
@@ -779,7 +785,7 @@ final class RelaunchModel {
     func prepareToShow() -> Generation {
         let opening = session.present()
         latestLaunchRequest = nil
-        cancelDrag()
+        if drag != nil { cancelDrag() }
         if openFolderID != nil { _ = session.closeFolder() }
         if isSearching {
             setQuery("")
@@ -797,10 +803,7 @@ final class RelaunchModel {
         focusToken &+= 1
         requestFocus(.search)
         synchronizeIconVisibility()
-        // Directory watches handle installs immediately. A spaced refresh on
-        // reopen also picks up edits inside bundles the parent watch doesn't see.
-        let catalogNeedsRefresh = lastCatalogRefresh.map { $0.duration(to: .now) >= .seconds(30) } ?? true
-        if !isRefreshingCatalog && (!hasCommittedCatalog || catalogNeedsRefresh) { refreshCatalog() }
+        if !hasCommittedCatalog && !isRefreshingCatalog { refreshCatalog() }
         return opening
     }
 
@@ -825,6 +828,12 @@ final class RelaunchModel {
         guard session.completePresentation(opening) else { return false }
         if let performanceOpening {
             performanceProbe.markAnimationComplete(performanceOpening)
+        }
+        // Watches cover directory changes. Check for in-place bundle edits only
+        // after an opening settles, and skip publication when nothing changed.
+        if !isRefreshingCatalog, let lastCatalogRefresh,
+           lastCatalogRefresh.duration(to: .now) >= .seconds(30) {
+            refreshCatalog()
         }
         return true
     }
@@ -1161,7 +1170,7 @@ final class RelaunchModel {
     // MARK: Wallpaper
 
     func refreshWallpaper(for screen: NSScreen, appearance: NSAppearance) {
-        guard session.visibility == .presenting || session.visibility == .visible else { return }
+        guard !isHiding else { return }
         let generation = session.beginWallpaper()
         activeWallpaperGeneration = generation
         wallpaperCoordinator.refresh(
@@ -1169,6 +1178,13 @@ final class RelaunchModel {
             appearance: appearance,
             sessionGeneration: generation.rawValue
         )
+    }
+
+    func invalidateWallpaper() {
+        activeWallpaperGeneration = nil
+        wallpaperCoordinator.cancel()
+        wallpaper = nil
+        wallpaperLuminance = nil
     }
 
     private func publishWallpaper(_ result: DesktopWallpaperResult?, generation rawValue: UInt64) {
@@ -1212,15 +1228,7 @@ final class RelaunchModel {
                     ids.formUnion(results[start..<min(start + capacity, results.count)].map(\.id))
                 }
             } else {
-                let shown = displayPages
-                if shown.indices.contains(main.page) {
-                    for entry in shown[main.page] {
-                        switch entry {
-                        case .app(let id): ids.insert(id)
-                        case .folder(let folder): ids.formUnion(folder.apps.prefix(4))
-                        }
-                    }
-                }
+                ids.formUnion(mainPageIconIDs())
             }
             ids.formUnion(transientVisibleIconIDs)
         }
@@ -1236,6 +1244,17 @@ final class RelaunchModel {
                 visibleIconImages[id] = image
             } else {
                 requestIcon(application)
+            }
+        }
+    }
+
+    private func mainPageIconIDs() -> [String] {
+        let shown = displayPages
+        guard shown.indices.contains(main.page) else { return [] }
+        return shown[main.page].flatMap { entry in
+            switch entry {
+            case .app(let id): return [id]
+            case .folder(let folder): return Array(folder.apps.prefix(4))
             }
         }
     }

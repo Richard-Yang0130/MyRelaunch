@@ -253,6 +253,12 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } }
       }
     },
+    "menu.enablePinch" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "四指捏合打开" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open with Four-Finger Pinch" } }
+      }
+    },
     "menu.openAtLogin" : {
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "登录时打开" } },

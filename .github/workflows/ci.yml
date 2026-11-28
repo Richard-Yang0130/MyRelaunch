@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [my-relaunch-native]
+    branches: [main, my-relaunch-native]
     paths-ignore: ["website/**", "docs/**", "**.md"]
   pull_request:
     paths-ignore: ["website/**", "docs/**", "**.md"]

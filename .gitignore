@@ -4,5 +4,4 @@ build/
 notes/
 dist/
 # Local preview link; the Pages workflow copies scripts/install.sh here.
-website/install.sh
 .vscode/

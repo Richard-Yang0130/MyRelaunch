@@ -1,8 +1,10 @@
 # My Relaunch
 
+<img src="Resources/MyRelaunchIcon.png" width="112" alt="My Relaunch 图标">
+
 My Relaunch 是一个面向 macOS 26+ 的原生全屏应用启动器。它使用 AppKit/SwiftUI、当前桌面的真实壁纸、系统玻璃材质和应用自身图标，提供搜索、分页、文件夹、拖拽整理与真实应用启动。
 
-工程基于 [STACK-42/relaunch](https://github.com/STACK-42/relaunch) 的 MIT 许可代码改造，具有独立的 Bundle ID、布局目录和更新配置。视觉、架构与验收目标见工作区根目录的 `DESIGN.md`。
+工程基于 [STACK-42/relaunch](https://github.com/STACK-42/relaunch) 的 MIT 许可代码改造，具有独立的 Bundle ID、布局目录和更新配置。视觉、架构与验收目标见[设计文档](docs/DESIGN.md)。
 
 ## 当前阶段与实现状态
 
@@ -26,7 +28,7 @@ VoiceOver、大文本、多显示器、Stage Manager、全屏应用、睡眠唤�
 | 项目 | 当前状态 |
 | --- | --- |
 | 动态/Aerial 壁纸 | **默认关闭**。组合根没有提供动态适配器；私有 Store/Aerial 解析未启用，无法取得已验证显示器/Space 映射时使用公开静态壁纸路径。 |
-| 私有触控板捏合 | **默认关闭**（`pinch=false`）。私有 `MultitouchSupport` 代码仍在，但 macOS 26 ABI、共享系统设置条件恢复和实机行为尚未完成 M5 验收；核心操作不依赖它。 |
+| 私有触控板捏合 | **默认关闭**。右键点击菜单栏图标可开启或关闭“四指捏合打开”。依赖私有 `MultitouchSupport`，实际触发和与 macOS 系统手势的共存仍需用触控板验证。 |
 | 快捷键与热角 | 均已实现，默认不配置；Dock 始终可用。F4/Launchpad 专用键拦截未实现。 |
 | 登录项 | 已接入 `SMAppService` 和右键开关；仍需在目标系统验证安装、更新和卸载的端到端行为。 |
 | Sparkle 更新 | 已集成 Sparkle 2.10.1 和手动检查入口；源 `Info.plist` 没有 feed 或公钥，因此默认不启动更新器。自动检查和自动更新默认关闭。尚未配置或验证 My Relaunch 更新发布。 |
@@ -63,7 +65,9 @@ MYRELAUNCH_BENCHMARK=1 build/MyRelaunch.app/Contents/MacOS/MyRelaunch
 
 2026-11-27 在当前 Apple Silicon 开发机、macOS 26.6.2 上完成 100 次真实开合：窗口提交回调 P95 为 **15.767 ms**，打开动画完成 P95 为 **278.691 ms**。外部 `footprint` 从 **54 MiB 到 61 MiB**，净增长 **7 MiB**。随后隐藏空闲 10 分钟，`top` 每 10 秒采样一次，共 60 次，记录的平均和最高 CPU 均为 **0.0%**（受工具显示精度限制）。
 
-实机截图验收覆盖真实壁纸主网格、真实应用图标和搜索结果。搜索滚动由 `scrollPosition` 驱动；分页使用单一连续 `position`，左右 25% 偏移对照帧确认所有可见图标同步移动。103 项自动测试覆盖上述状态与边界。
+实机截图验收覆盖真实壁纸主网格、真实应用图标和搜索结果。搜索滚动由 `scrollPosition` 驱动；分页使用单一连续 `position`，左右 25% 偏移对照帧确认所有可见图标同步移动。104 项自动测试覆盖上述状态与边界。
+
+2026-11-28，内建屏幕上对改动前后各跑 32 次开关，均在同一进程内完成。热开窗口提交 P95 为 24.3 → 24.6 ms，打开动画完成 P95 为 283.7 → 283.0 ms。该样本未显示热开提速。后台首屏图标预热有独立回归测试。
 
 ## 构建 App
 
@@ -129,7 +133,7 @@ scripts/appcast.sh dist/release-archives dist/appcast.xml
 
 | 操作 | 方式 |
 | --- | --- |
-| 打开或关闭 | Dock 图标、可选快捷键或热角；专项验证时可选用私有捏合 |
+| 打开或关闭 | 菜单栏图标单击，或使用 Dock 图标、可选快捷键及热角；右键菜单栏图标可切换四指捏合 |
 | 翻页 | 双指滑动、鼠标滚轮、Command + 左右方向键或页点 |
 | 搜索 | 直接输入，方向键选择，Return 启动 |
 | 整理 | 拖拽应用，屏幕边缘停留跨页 |

@@ -264,6 +264,7 @@ private struct SearchResultRow: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @FocusState private var focused: Bool
     @ViewState private var hovering = false
+    @ViewState private var clickCount = 0
     @ScaledMetric(relativeTo: .body) private var nameFontSize: CGFloat = 13
     @ScaledMetric(relativeTo: .caption) private var locationFontSize: CGFloat = 11
 
@@ -281,6 +282,7 @@ private struct SearchResultRow: View {
     var body: some View {
         HStack(spacing: 15) {
             AppIconView(model: model, applicationID: app.id, size: 48)
+                .modifier(ClickBounce(trigger: clickCount))
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: app.name)
                     .font(.system(size: nameFontSize, weight: .semibold))
@@ -309,11 +311,12 @@ private struct SearchResultRow: View {
         .onHover { hovering = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: hovering)
         .onTapGesture {
-            focused = true
+            if !model.isEditing { clickCount += 1 }
             model.activate(.app(app.id))
         }
         .contextMenu { EntryMenu(model: model, entry: .app(app.id), origin: .search) }
         .focusable(true)
+        .focusEffectDisabled()
         .focused($focused)
         .onKeyPress(.return) {
             model.activate(.app(app.id))
@@ -355,10 +358,10 @@ struct EntryCell: View {
     var iconSize: CGFloat? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorSchemeContrast) private var contrast
     @FocusState private var focused: Bool
     @AccessibilityFocusState private var accessibilityFocused: Bool
     @ViewState private var hovering = false
+    @ViewState private var clickCount = 0
     @ScaledMetric(relativeTo: .caption) private var labelScale: CGFloat = 1
 
     private var title: String { model.title(of: entry) }
@@ -380,6 +383,7 @@ struct EntryCell: View {
 
         VStack(spacing: m.spacing) {
             EntryIcon(model: model, entry: entry, size: iconSide)
+                .modifier(ClickBounce(trigger: clickCount))
                 .scaleEffect(reduceMotion ? 1 : (isTarget ? 1.08 : (hovering ? 1.04 : 1)))
                 .offset(y: reduceMotion || !hovering ? 0 : -4)
                 .modifier(Jiggle(active: jiggle))
@@ -405,10 +409,12 @@ struct EntryCell: View {
             }
         )
         .onTapGesture {
+            if !model.isEditing { clickCount += 1 }
             model.activate(entry)
         }
         .contextMenu { EntryMenu(model: model, entry: entry, origin: origin) }
         .focusable(true)
+        .focusEffectDisabled()
         .focused($focused)
         .onKeyPress(.return) {
             model.activate(entry)
@@ -557,6 +563,25 @@ struct FolderIconView: View {
         .glass(RoundedRectangle(cornerRadius: inner * 0.24, style: .continuous))
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+}
+
+private struct ClickBounce: ViewModifier {
+    let trigger: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else {
+            content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { icon, scale in
+                icon.scaleEffect(scale)
+            } keyframes: { _ in
+                LinearKeyframe(0.92, duration: 0.045)
+                CubicKeyframe(1.04, duration: 0.085)
+                CubicKeyframe(1, duration: 0.07)
+            }
+        }
     }
 }
 
