@@ -299,17 +299,10 @@ private struct SearchResultRow: View {
         .padding(.vertical, 10)
         .frame(minHeight: 68)
         .background {
-            if selected || hovering || focused {
+            if selected || hovering {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(Color.primary.opacity(
                         contrast == .increased ? (selected ? 0.28 : 0.18) : (selected ? 0.14 : 0.09)))
-            }
-        }
-        .overlay {
-            if focused {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor),
-                                  lineWidth: contrast == .increased ? 3 : 2)
             }
         }
         .contentShape(Rectangle())
@@ -341,8 +334,6 @@ private struct SearchResultRow: View {
         }
         .onChange(of: focused) { _, isFocused in
             model.keyboardFocusDidChange(.searchResult(app.id), focused: isFocused)
-            guard isFocused, let index = model.results.firstIndex(where: { $0.id == app.id }) else { return }
-            model.selectSearchResult(at: index)
         }
         .onChange(of: model.focusRequest) { _, request in
             if request?.target == .searchResult(app.id) { focused = true }
@@ -389,21 +380,6 @@ struct EntryCell: View {
 
         VStack(spacing: m.spacing) {
             EntryIcon(model: model, entry: entry, size: iconSide)
-                .background {
-                    if selected || isTarget {
-                        RoundedRectangle(cornerRadius: iconSide * 0.27, style: .continuous)
-                            .fill(Color.primary.opacity(isTarget ? 0.24 : 0.14))
-                            .frame(width: iconSide * 1.24, height: iconSide * 1.24)
-                    }
-                }
-                .overlay {
-                    if selected || isTarget {
-                        RoundedRectangle(cornerRadius: iconSide * 0.27, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(contrast == .increased ? 0.9 : 0.34),
-                                          lineWidth: contrast == .increased ? 2 : 1)
-                            .frame(width: iconSide * 1.24, height: iconSide * 1.24)
-                    }
-                }
                 .scaleEffect(reduceMotion ? 1 : (isTarget ? 1.08 : (hovering ? 1.04 : 1)))
                 .offset(y: reduceMotion || !hovering ? 0 : -4)
                 .modifier(Jiggle(active: jiggle))
@@ -417,14 +393,6 @@ struct EntryCell: View {
         }
         .contentShape(Rectangle())
         .frame(width: width, height: height)
-        .overlay {
-            if focused {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor),
-                                  lineWidth: contrast == .increased ? 3 : 2)
-                    .padding(2)
-            }
-        }
         .opacity(hidden ? 0.24 : 1)
         .allowsHitTesting(!hidden)
         .onHover { hovering = $0 }
@@ -437,7 +405,6 @@ struct EntryCell: View {
             }
         )
         .onTapGesture {
-            focused = true
             model.activate(entry)
         }
         .contextMenu { EntryMenu(model: model, entry: entry, origin: origin) }
@@ -466,8 +433,6 @@ struct EntryCell: View {
         }
         .onChange(of: focused) { _, isFocused in
             model.keyboardFocusDidChange(.entry(entry.id), focused: isFocused)
-            guard isFocused else { return }
-            model.selectForKeyboardFocus(entry, origin: origin)
         }
         .onChange(of: model.focusRequest) { _, request in
             if request?.target == .entry(entry.id) { focused = true }
