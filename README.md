@@ -69,6 +69,12 @@ MYRELAUNCH_BENCHMARK=1 build/MyRelaunch.app/Contents/MacOS/MyRelaunch
 
 2026-11-28，内建屏幕上对改动前后各跑 32 次开关，均在同一进程内完成。热开窗口提交 P95 为 24.3 → 24.6 ms，打开动画完成 P95 为 283.7 → 283.0 ms。该样本未显示热开提速。后台首屏图标预热有独立回归测试。
 
+修改 `Sources/Relaunch/Resources/Localizable.xcstrings` 后，运行以下命令同步提交给 SwiftPM 的中英文资源。
+
+```sh
+xcrun xcstringstool compile Sources/Relaunch/Resources/Localizable.xcstrings --output-directory Sources/Relaunch/Resources --serialization-format text
+```
+
 ## 构建 App
 
 ```sh

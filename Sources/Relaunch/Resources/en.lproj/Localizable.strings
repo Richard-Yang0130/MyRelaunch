@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>accessibility.gridPosition</key>
+	<string>Page %1$ld, item %2$ld of %3$ld</string>
+	<key>accessibility.itemPosition</key>
+	<string>Item %1$ld of %2$ld</string>
+	<key>accessibility.removedFromFolder</key>
+	<string>Moved %1$@ out of %2$@</string>
+	<key>accessibility.ungroupedFolder</key>
+	<string>Ungrouped folder %@</string>
+	<key>accessibility.valueSeparator</key>
+	<string>%1$@ · %2$@</string>
+	<key>action.cancel</key>
+	<string>Cancel</string>
+	<key>action.notNow</key>
+	<string>Not Now</string>
+	<key>action.ok</key>
+	<string>OK</string>
+	<key>action.open</key>
+	<string>Open</string>
+	<key>action.openFolder</key>
+	<string>Open Folder</string>
+	<key>action.removeFromFolder</key>
+	<string>Remove from Folder</string>
+	<key>action.retry</key>
+	<string>Retry</string>
+	<key>action.showInFinder</key>
+	<string>Show in Finder</string>
+	<key>action.ungroupFolder</key>
+	<string>Ungroup Folder</string>
+	<key>action.uninstall</key>
+	<string>Uninstall</string>
+	<key>app.name</key>
+	<string>My Relaunch</string>
+	<key>application.fallback</key>
+	<string>Application</string>
+	<key>error.launch.title</key>
+	<string>Couldn’t Open %@</string>
+	<key>error.launchpadUnavailable.message</key>
+	<string>No readable legacy Launchpad layout was found.</string>
+	<key>error.launchpadUnavailable.title</key>
+	<string>Launchpad Layout Unavailable</string>
+	<key>error.layoutLoad.message</key>
+	<string>Your existing layout files were preserved. %@</string>
+	<key>error.layoutLoad.title</key>
+	<string>Layout Could Not Be Loaded</string>
+	<key>error.layoutRecovered.message</key>
+	<string>The damaged primary file was left untouched at %@.</string>
+	<key>error.layoutRecovered.title</key>
+	<string>Layout Recovered from Backup</string>
+	<key>error.layoutSave.message</key>
+	<string>The in-memory layout is unchanged and the previous files were preserved. %@</string>
+	<key>error.layoutSave.title</key>
+	<string>Layout Could Not Be Saved</string>
+	<key>error.originalLocation</key>
+	<string>its original location</string>
+	<key>error.quitSave.message</key>
+	<string>Nothing was intentionally deleted. Retry Quit after checking the layout location.
+%@</string>
+	<key>error.quitSave.title</key>
+	<string>My Relaunch Couldn’t Save Before Quitting</string>
+	<key>error.scan.message</key>
+	<string>The previous application and layout snapshot is still in use. %@</string>
+	<key>error.scan.title</key>
+	<string>Application Scan Failed</string>
+	<key>error.systemNoRunningApplication</key>
+	<string>The system returned no running application.</string>
+	<key>folder.accessibilityLabel</key>
+	<string>Folder %@</string>
+	<key>folder.applications.one</key>
+	<string>%ld application</string>
+	<key>folder.applications.other</key>
+	<string>%ld applications</string>
+	<key>folder.name</key>
+	<string>Folder name</string>
+	<key>folder.untitled</key>
+	<string>Untitled Folder</string>
+	<key>grid.label</key>
+	<string>Applications</string>
+	<key>menu.checkUpdates</key>
+	<string>Check for Updates…</string>
+	<key>menu.copy</key>
+	<string>Copy</string>
+	<key>menu.cut</key>
+	<string>Cut</string>
+	<key>menu.edit</key>
+	<string>Edit</string>
+	<key>menu.enablePinch</key>
+	<string>Open with Four-Finger Pinch</string>
+	<key>menu.openAtLogin</key>
+	<string>Open at Login</string>
+	<key>menu.paste</key>
+	<string>Paste</string>
+	<key>menu.pinchOnly</key>
+	<string>Pinch Opens Only My Relaunch</string>
+	<key>menu.quit</key>
+	<string>Quit My Relaunch</string>
+	<key>menu.redo</key>
+	<string>Redo</string>
+	<key>menu.resetLayout</key>
+	<string>Reset to Default Layout</string>
+	<key>menu.restoreLaunchpad</key>
+	<string>Restore Launchpad Layout</string>
+	<key>menu.selectAll</key>
+	<string>Select All</string>
+	<key>menu.undo</key>
+	<string>Undo</string>
+	<key>menu.uninstall</key>
+	<string>Uninstall My Relaunch…</string>
+	<key>page.current</key>
+	<string>Current page</string>
+	<key>page.label</key>
+	<string>Pages</string>
+	<key>page.status</key>
+	<string>Page %1$ld of %2$ld</string>
+	<key>pinch.offer.enable</key>
+	<string>Use Pinch for My Relaunch</string>
+	<key>pinch.offer.message</key>
+	<string>Pinching thumb and three fingers also opens macOS's Apps view, and its switch in System Settings doesn't turn off. My Relaunch can turn off macOS's pinch so the gesture opens only My Relaunch. Apple's Apps view stays one ⌘Space away, and spreading still shows the desktop.
+
+You can change this later by right-clicking the My Relaunch background.</string>
+	<key>pinch.offer.title</key>
+	<string>Use the trackpad pinch for My Relaunch?</string>
+	<key>punctuation.fullStop</key>
+	<string>.</string>
+	<key>search.folderLocation</key>
+	<string>%1$@ · %2$@</string>
+	<key>search.hint</key>
+	<string>Type an application name</string>
+	<key>search.label</key>
+	<string>Search applications</string>
+	<key>search.noMatching</key>
+	<string>No matching applications</string>
+	<key>search.noResults</key>
+	<string>No Results</string>
+	<key>search.openHint</key>
+	<string>Open application</string>
+	<key>search.prompt</key>
+	<string>Search</string>
+	<key>search.result.one</key>
+	<string>%ld result</string>
+	<key>search.result.other</key>
+	<string>%ld results</string>
+	<key>search.resultsLabel</key>
+	<string>Search results</string>
+	<key>uninstall.confirm.base</key>
+	<string>This moves My Relaunch to the Trash and preserves its layout and settings</string>
+	<key>uninstall.confirm.pinch</key>
+	<string>, and restores macOS's pinch setting</string>
+	<key>uninstall.confirm.title</key>
+	<string>Uninstall My Relaunch?</string>
+	<key>uninstall.error.message</key>
+	<string>Layout and settings remain preserved. Drag MyRelaunch.app to the Trash manually.</string>
+	<key>uninstall.error.title</key>
+	<string>My Relaunch could not be moved to the Trash</string>
+</dict>
+</plist>

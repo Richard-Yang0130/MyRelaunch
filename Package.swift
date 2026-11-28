@@ -13,6 +13,8 @@ let package = Package(
             name: "MyRelaunch",
             dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Relaunch",
+            // Ship compiled strings on SwiftPM toolchains that only copy string catalogs.
+            exclude: ["Resources/Localizable.xcstrings"],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [

@@ -20,6 +20,7 @@ final class LocalizationAccessibilityTests: XCTestCase {
         let strings = try XCTUnwrap(object["strings"] as? [String: Any])
         XCTAssertGreaterThanOrEqual(strings.count, 60)
 
+        let bundles = try ["zh-Hans": localizationBundle("zh-Hans"), "en": localizationBundle("en")]
         for (key, entry) in strings {
             let localizations = try XCTUnwrap((entry as? [String: Any])?["localizations"] as? [String: Any], key)
             for language in ["zh-Hans", "en"] {
@@ -29,6 +30,11 @@ final class LocalizationAccessibilityTests: XCTestCase {
                 let value = try XCTUnwrap(unit["value"] as? String, "\(key): \(language)")
                 XCTAssertFalse(value.isEmpty, "\(key): \(language)")
                 XCTAssertNotEqual(value, key, "\(key): \(language)")
+                XCTAssertEqual(
+                    bundles[language]?.localizedString(forKey: key, value: nil, table: "Localizable"),
+                    value,
+                    "\(key): \(language)"
+                )
             }
         }
     }
@@ -75,10 +81,11 @@ final class LocalizationAccessibilityTests: XCTestCase {
     }
 
     private func localizationBundle(_ language: String) throws -> Bundle {
-        let url = try XCTUnwrap(
-            L10n.resourceBundle.url(forResource: language, withExtension: "lproj"),
+        let localizedName = try XCTUnwrap(
+            L10n.resourceBundle.localizations.first { $0.caseInsensitiveCompare(language) == .orderedSame },
             "Missing compiled \(language) localization"
         )
+        let url = try XCTUnwrap(L10n.resourceBundle.url(forResource: localizedName, withExtension: "lproj"))
         return try XCTUnwrap(Bundle(url: url))
     }
 }

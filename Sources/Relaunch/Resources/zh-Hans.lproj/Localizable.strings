@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>accessibility.gridPosition</key>
+	<string>第 %1$ld 页，第 %2$ld 项，共 %3$ld 项</string>
+	<key>accessibility.itemPosition</key>
+	<string>第 %1$ld 项，共 %2$ld 项</string>
+	<key>accessibility.removedFromFolder</key>
+	<string>已将 %1$@ 移出文件夹 %2$@</string>
+	<key>accessibility.ungroupedFolder</key>
+	<string>已解散文件夹 %@</string>
+	<key>accessibility.valueSeparator</key>
+	<string>%1$@；%2$@</string>
+	<key>action.cancel</key>
+	<string>取消</string>
+	<key>action.notNow</key>
+	<string>暂不</string>
+	<key>action.ok</key>
+	<string>好</string>
+	<key>action.open</key>
+	<string>打开</string>
+	<key>action.openFolder</key>
+	<string>打开文件夹</string>
+	<key>action.removeFromFolder</key>
+	<string>从文件夹中移除</string>
+	<key>action.retry</key>
+	<string>重试</string>
+	<key>action.showInFinder</key>
+	<string>在访达中显示</string>
+	<key>action.ungroupFolder</key>
+	<string>解散文件夹</string>
+	<key>action.uninstall</key>
+	<string>卸载</string>
+	<key>app.name</key>
+	<string>My Relaunch</string>
+	<key>application.fallback</key>
+	<string>应用</string>
+	<key>error.launch.title</key>
+	<string>无法打开%@</string>
+	<key>error.launchpadUnavailable.message</key>
+	<string>未找到可读取的旧 Launchpad 布局。</string>
+	<key>error.launchpadUnavailable.title</key>
+	<string>Launchpad 布局不可用</string>
+	<key>error.layoutLoad.message</key>
+	<string>现有布局文件已保留。%@</string>
+	<key>error.layoutLoad.title</key>
+	<string>无法加载布局</string>
+	<key>error.layoutRecovered.message</key>
+	<string>损坏的主文件保留在%@，未作修改。</string>
+	<key>error.layoutRecovered.title</key>
+	<string>已从备份恢复布局</string>
+	<key>error.layoutSave.message</key>
+	<string>内存中的布局未更改，之前的文件已保留。%@</string>
+	<key>error.layoutSave.title</key>
+	<string>无法保存布局</string>
+	<key>error.originalLocation</key>
+	<string>原位置</string>
+	<key>error.quitSave.message</key>
+	<string>未有意删除任何内容。检查布局位置后重试退出。
+%@</string>
+	<key>error.quitSave.title</key>
+	<string>My Relaunch 无法在退出前保存</string>
+	<key>error.scan.message</key>
+	<string>仍在使用之前的应用和布局快照。%@</string>
+	<key>error.scan.title</key>
+	<string>应用扫描失败</string>
+	<key>error.systemNoRunningApplication</key>
+	<string>系统未返回正在运行的应用。</string>
+	<key>folder.accessibilityLabel</key>
+	<string>文件夹 %@</string>
+	<key>folder.applications.one</key>
+	<string>%ld 个应用</string>
+	<key>folder.applications.other</key>
+	<string>%ld 个应用</string>
+	<key>folder.name</key>
+	<string>文件夹名称</string>
+	<key>folder.untitled</key>
+	<string>未命名文件夹</string>
+	<key>grid.label</key>
+	<string>应用</string>
+	<key>menu.checkUpdates</key>
+	<string>检查更新…</string>
+	<key>menu.copy</key>
+	<string>拷贝</string>
+	<key>menu.cut</key>
+	<string>剪切</string>
+	<key>menu.edit</key>
+	<string>编辑</string>
+	<key>menu.enablePinch</key>
+	<string>四指捏合打开</string>
+	<key>menu.openAtLogin</key>
+	<string>登录时打开</string>
+	<key>menu.paste</key>
+	<string>粘贴</string>
+	<key>menu.pinchOnly</key>
+	<string>捏合仅打开 My Relaunch</string>
+	<key>menu.quit</key>
+	<string>退出 My Relaunch</string>
+	<key>menu.redo</key>
+	<string>重做</string>
+	<key>menu.resetLayout</key>
+	<string>还原默认布局</string>
+	<key>menu.restoreLaunchpad</key>
+	<string>恢复 Launchpad 布局</string>
+	<key>menu.selectAll</key>
+	<string>全选</string>
+	<key>menu.undo</key>
+	<string>撤销</string>
+	<key>menu.uninstall</key>
+	<string>卸载 My Relaunch…</string>
+	<key>page.current</key>
+	<string>当前页</string>
+	<key>page.label</key>
+	<string>分页</string>
+	<key>page.status</key>
+	<string>第 %1$ld 页，共 %2$ld 页</string>
+	<key>pinch.offer.enable</key>
+	<string>将捏合手势用于 My Relaunch</string>
+	<key>pinch.offer.message</key>
+	<string>拇指和三指捏合也会打开 macOS 的应用视图，而且系统设置中的开关目前无法关闭它。My Relaunch 可以关闭 macOS 的捏合手势，使该手势仅打开 My Relaunch。Apple 的应用视图仍可通过 ⌘Space 打开，张开手指仍会显示桌面。
+
+之后可以右键点按 My Relaunch 背景更改此设置。</string>
+	<key>pinch.offer.title</key>
+	<string>使用触控板捏合手势打开 My Relaunch？</string>
+	<key>punctuation.fullStop</key>
+	<string>。</string>
+	<key>search.folderLocation</key>
+	<string>%1$@ · %2$@</string>
+	<key>search.hint</key>
+	<string>输入应用名称</string>
+	<key>search.label</key>
+	<string>搜索应用</string>
+	<key>search.noMatching</key>
+	<string>没有匹配的应用</string>
+	<key>search.noResults</key>
+	<string>无结果</string>
+	<key>search.openHint</key>
+	<string>打开应用</string>
+	<key>search.prompt</key>
+	<string>搜索</string>
+	<key>search.result.one</key>
+	<string>%ld 个搜索结果</string>
+	<key>search.result.other</key>
+	<string>%ld 个搜索结果</string>
+	<key>search.resultsLabel</key>
+	<string>搜索结果</string>
+	<key>uninstall.confirm.base</key>
+	<string>这会将 My Relaunch 移到废纸篓，并保留其布局和设置</string>
+	<key>uninstall.confirm.pinch</key>
+	<string>，并恢复 macOS 的捏合设置</string>
+	<key>uninstall.confirm.title</key>
+	<string>卸载 My Relaunch？</string>
+	<key>uninstall.error.message</key>
+	<string>布局和设置仍会保留。请手动将 MyRelaunch.app 拖到废纸篓。</string>
+	<key>uninstall.error.title</key>
+	<string>无法将 My Relaunch 移到废纸篓</string>
+</dict>
+</plist>
