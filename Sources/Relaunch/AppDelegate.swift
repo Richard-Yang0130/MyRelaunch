@@ -269,7 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     yRadius: 1.1
                 )
                 var transform = AffineTransform(rotationByDegrees: -22)
-                transform.translate(x: center.x, y: center.y)
+                transform.tX = center.x
+                transform.tY = center.y
                 stroke.transform(using: transform)
                 stroke.fill()
             }
